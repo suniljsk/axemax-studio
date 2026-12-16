@@ -1,0 +1,69 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build website
+        working-directory: apps/web
+        run: |
+          npm install
+          npx vite build --base=/${{ github.event.repository.name }}/
+
+      - name: Build mobile app (web version)
+        working-directory: apps/mobile
+        env:
+          EXPO_BASE_URL: /${{ github.event.repository.name }}/app
+          CI: '1'
+        run: |
+          npm install
+          npx expo export --platform web --output-dir dist
+
+      - name: Assemble site
+        run: |
+          mkdir -p site/app
+          cp -r apps/web/dist/. site/
+          cp -r apps/mobile/dist/. site/app/
+          # GitHub Pages serves one 404.html for the whole site: send deep links back to the right home page
+          cat > site/404.html <<'HTML'
+          <!DOCTYPE html><meta charset="utf-8"><title>Redirecting…</title>
+          <script>
+            var parts = location.pathname.split('/').filter(Boolean);
+            var base = '/' + (parts[0] || '') + '/';
+            location.replace(parts[1] === 'app' ? base + 'app/' : base);
+          </script>
+          HTML
+          touch site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

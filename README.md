@@ -59,6 +59,30 @@ Set `EXPO_PUBLIC_API_URL` if the API is not reachable at `http://10.0.2.2:8080` 
 - Physical device: use your computer's LAN IP, e.g. `http://192.168.1.10:8080`
 - Production: use your deployed HTTPS API URL.
 
+### Mobile app screens
+The Expo Router app mirrors the refreshed web landing page across four tabs plus a project detail screen:
+
+| Screen | What it shows |
+|---|---|
+| Home | Hero, profile card, "How I can help" services, featured project |
+| Work | All projects with sticky tech filters and pull-to-refresh |
+| Project detail | `/project/[slug]` with summary, description, stack and source/demo links |
+| About | Bio, quick stats, tools-of-the-trade grid and tech list |
+| Contact | Email shortcut and a form that posts to `POST /api/v1/contact` |
+
+Projects load from `GET /api/v1/projects`. If the API can't be reached, the app shows the built-in sample projects and a **Preview** badge.
+
+![Mobile app layout](docs/mobile/layout.png)
+
+Full-length screens: [docs/mobile/layout-full.png](docs/mobile/layout-full.png). To preview in a browser, run `npm run web` in `apps/mobile`.
+
+## Live site (GitHub Pages)
+`.github/workflows/pages.yml` builds the website and the web version of the mobile app on every push to `main` and deploys both:
+- Website: `https://suniljsk.github.io/axemax-studio/`
+- Mobile app (web version): `https://suniljsk.github.io/axemax-studio/app/`
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. GitHub Pages hosts static files only, so both run in preview mode with sample projects until the Spring Boot API is deployed somewhere public.
+
 ## User accounts, verification and welcome email
 
 The web app provides separate **Studio admin** and **Sign in / Join** entry points. Public project browsing remains available, while the portfolio builder prompts visitors to sign in or create a user account.
