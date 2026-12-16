@@ -76,6 +76,13 @@ Projects load from `GET /api/v1/projects`. If the API can't be reached, the app 
 
 Full-length screens: [docs/mobile/layout-full.png](docs/mobile/layout-full.png). To preview in a browser, run `npm run web` in `apps/mobile`.
 
+## Live site (GitHub Pages)
+`.github/workflows/pages.yml` builds the website and the web version of the mobile app on every push to `main` and deploys both:
+- Website: `https://suniljsk.github.io/axemax-studio/`
+- Mobile app (web version): `https://suniljsk.github.io/axemax-studio/app/`
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. GitHub Pages hosts static files only, so both run in preview mode with sample projects until the Spring Boot API is deployed somewhere public.
+
 ## User accounts, verification and welcome email
 
 The web app provides separate **Studio admin** and **Sign in / Join** entry points. Public project browsing remains available, while the portfolio builder prompts visitors to sign in or create a user account.
