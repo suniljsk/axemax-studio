@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, TextInput, View } from 'react-native'
 import { Feather } from '@expo/vector-icons'
 import { sendContactMessage } from '../../src/api'
-import { CONTACT_EMAIL, GITHUB_URL } from '../../src/data'
+import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from '../../src/data'
 import { colors, mono, type } from '../../src/theme'
 import { Brand, Button, Screen, s as ui } from '../../src/ui'
 
@@ -43,7 +43,7 @@ export default function ContactScreen() {
 
       <View style={st.links}>
         <Button label="GitHub" icon="github" variant="ghost" onPress={() => Linking.openURL(GITHUB_URL)} style={{ flex: 1 }} />
-        <Button label="Email" icon="mail" variant="ghost" onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)} style={{ flex: 1 }} />
+        <Button label="LinkedIn" icon="linkedin" variant="ghost" onPress={() => Linking.openURL(LINKEDIN_URL)} style={{ flex: 1 }} />
       </View>
     </Screen>
   </KeyboardAvoidingView>

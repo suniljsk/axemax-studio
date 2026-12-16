@@ -19,7 +19,7 @@ export default function WorkScreen() {
     <ScrollView contentContainerStyle={ui.scroll} stickyHeaderIndices={[2]} showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />}>
       <Brand right={<StatusPill live={status === 'live'} />} />
-      <SectionHead kicker="SELECTED EXPERIMENTS & BUILDS" title="Work with" accent="purpose." note="Small details. Clear intent. Useful outcomes." />
+      <SectionHead kicker="SELECTED WORK" title="Work with" accent="purpose." note="Enterprise client work and personal builds." />
       <View style={st.filterBar}>
         <Text style={st.count}>{String(visible.length).padStart(2, '0')} PROJECTS</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
@@ -32,7 +32,6 @@ export default function WorkScreen() {
         </ScrollView>
       </View>
       {visible.map(p => <ProjectCard key={p.slug} project={p} index={projects.indexOf(p)} />)}
-      {status === 'preview' ? <View style={st.note}><View style={st.dot} /><Text style={st.noteText}>Preview mode — sample projects are shown until the Spring Boot API is reachable.</Text></View> : null}
     </ScrollView>
   </SafeAreaView>
 }

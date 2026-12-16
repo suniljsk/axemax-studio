@@ -19,6 +19,7 @@ export function Brand({ right }: { right?: ReactNode }) {
 }
 
 export function StatusPill({ live }: { live: boolean }) {
+  if (!live) return null
   return <View style={s.pill}><View style={[s.dot, !live && { backgroundColor: colors.accent }]} /><Text style={s.pillText}>{live ? 'API LIVE' : 'PREVIEW'}</Text></View>
 }
 

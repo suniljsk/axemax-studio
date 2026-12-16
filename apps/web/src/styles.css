@@ -82,3 +82,27 @@
   .hero-text { font-size: 13px; }
   .project-content { padding: 21px; }
 }
+
+/* Real portfolio content: experience timeline, builder page, contact links */
+.nav-links .nav-active{color:var(--violet)}
+.experience-section{padding-top:95px;padding-bottom:40px;border-top:1px solid var(--line)}
+.timeline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;position:relative}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:15px;height:1px;background:linear-gradient(90deg,var(--violet),transparent)}
+.timeline-item{position:relative;padding-top:44px}
+.timeline-dot{position:absolute;top:4px;left:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--violet);color:var(--violet)}
+.timeline-item:not(:first-child) .timeline-dot{width:12px;height:12px;top:10px;left:6px;background:#9c8bff55;border-color:#9c8bff88}
+.timeline-item h3{font-size:17px;letter-spacing:-.4px;margin:0 0 6px}
+.timeline-item p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.timeline-item .timeline-role{color:var(--violet);font:500 11px var(--mono);margin-bottom:8px}
+.project-private{font:10px var(--mono);color:var(--muted)}
+.contact-plain{font:12px var(--mono);color:var(--muted);margin-top:16px}
+.preview-domains{margin-top:10px;margin-bottom:14px}
+.builder-page{padding-top:70px;padding-bottom:110px;min-height:70vh}
+.builder-page h2{font-size:clamp(40px,6vw,72px);line-height:1;letter-spacing:-2.5px;margin:18px 0 20px}
+.builder-page h2 span{color:var(--violet)}
+.builder-page .hero-text{max-width:560px}
+.builder-features{margin-top:56px}
+.back-link{display:inline-flex;align-items:center;gap:8px;margin-bottom:34px}
+@media(max-width:900px){.timeline{grid-template-columns:1fr 1fr;row-gap:30px}.timeline::before{display:none}}
+@media(max-width:650px){.timeline{grid-template-columns:1fr}.experience-section{padding-top:70px}}
+@media(min-width:901px){.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.project-grid .project-art{height:230px}}
