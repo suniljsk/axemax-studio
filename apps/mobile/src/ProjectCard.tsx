@@ -6,9 +6,10 @@ import { colors, mono, type } from './theme'
 import { Tag, s as ui } from './ui'
 
 const art = [
-  { bg: '#191736', glyph: 'bar-chart-2' },
-  { bg: '#121f36', glyph: 'globe' },
-  { bg: '#1e1932', glyph: 'code' },
+  { bg: '#191736', glyph: 'briefcase' },
+  { bg: '#121f36', glyph: 'shield' },
+  { bg: '#1e1932', glyph: 'send' },
+  { bg: '#171b33', glyph: 'code' },
 ] as const
 
 export function ProjectArt({ index, height = 150, label }: { index: number; height?: number; label?: string }) {
@@ -26,9 +27,9 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
     accessibilityRole="button"
     onPress={() => router.push({ pathname: '/project/[slug]', params: { slug: project.slug } })}
     style={({ pressed }) => [ui.card, { padding: 0, overflow: 'hidden', marginBottom: 16 }, pressed && { opacity: 0.85 }]}>
-    <ProjectArt index={index} label={project.featured ? 'FEATURED' : 'CASE STUDY'} />
+    <ProjectArt index={index} label={project.kind === 'personal' ? 'PERSONAL' : project.featured ? 'FEATURED · CLIENT' : 'CLIENT PROJECT'} />
     <View style={{ padding: 18 }}>
-      <Text style={type.kicker}>{String(index + 1).padStart(2, '0')} / PORTFOLIO</Text>
+      <Text style={type.kicker}>{String(index + 1).padStart(2, '0')} / {(project.company ?? 'PORTFOLIO').toUpperCase()}</Text>
       <Text style={[type.h3, { fontSize: 19, marginTop: 8 }]}>{project.title}</Text>
       <Text style={[type.small, { marginTop: 6 }]}>{project.summary}</Text>
       <View style={st.tags}>{project.technologies.split(',').map(t => <Tag key={t} label={t.trim()} />)}</View>

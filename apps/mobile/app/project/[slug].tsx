@@ -19,8 +19,8 @@ export default function ProjectScreen() {
       <Feather name="arrow-left" size={18} color={colors.text} /><Text style={st.backText}>Work</Text>
     </Pressable>
     {!project ? <Text style={type.body}>This project could not be found.</Text> : <>
-      <View style={st.artWrap}><ProjectArt index={index} height={210} label={project.featured ? 'FEATURED' : 'CASE STUDY'} /></View>
-      <Text style={[type.kicker, { marginTop: 22 }]}>{String(index + 1).padStart(2, '0')} / PORTFOLIO</Text>
+      <View style={st.artWrap}><ProjectArt index={index} height={210} label={project.kind === 'personal' ? 'PERSONAL' : project.featured ? 'FEATURED · CLIENT' : 'CLIENT PROJECT'} /></View>
+      <Text style={[type.kicker, { marginTop: 22 }]}>{String(index + 1).padStart(2, '0')} / {(project.company ?? 'PORTFOLIO').toUpperCase()}</Text>
       <Text style={[type.h2, { marginTop: 8 }]}>{project.title}</Text>
       <Text style={[type.body, { color: colors.text, marginTop: 12 }]}>{project.summary}</Text>
       {project.description ? <Text style={[type.body, { marginTop: 12 }]}>{project.description}</Text> : null}
@@ -28,7 +28,8 @@ export default function ProjectScreen() {
       <View style={st.tags}>{project.technologies.split(',').map(t => <Tag key={t} label={t.trim()} />)}</View>
       <View style={st.actions}>
         {project.githubUrl ? <Button label="View source" icon="github" onPress={() => Linking.openURL(project.githubUrl!)} /> : null}
-        {project.demoUrl ? <Button label="Live demo" icon="external-link" variant="ghost" onPress={() => Linking.openURL(project.demoUrl!)} /> : null}
+        {project.demoUrl ? <Button label="Live app" icon="external-link" variant="ghost" onPress={() => Linking.openURL(project.demoUrl!)} /> : null}
+        {!project.githubUrl && !project.demoUrl ? <Text style={st.slug}>Client project · source code is private</Text> : null}
       </View>
       <Text style={st.slug}>/{project.slug}</Text>
     </>}

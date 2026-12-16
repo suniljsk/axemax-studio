@@ -1,34 +1,49 @@
 export type Project = {
-  id?: number
-  title: string
-  slug: string
-  summary: string
-  description?: string
-  technologies: string
-  githubUrl?: string
-  demoUrl?: string
-  featured?: boolean
+  id?: number; title: string; slug: string; summary: string; description?: string
+  technologies: string; githubUrl?: string; demoUrl?: string; imageUrl?: string; featured?: boolean; status?: string
+  kind?: 'client' | 'personal'; company?: string
+}
+
+export const links = {
+  email: 'axemax.hq@gmail.com',
+  github: 'https://github.com/suniljsk',
+  linkedin: 'https://www.linkedin.com/in/sunil17071998',
+  repo: 'https://github.com/suniljsk/axemax-studio',
+  site: 'https://suniljsk.github.io/axemax-studio/',
+  app: 'https://suniljsk.github.io/axemax-studio/app/',
 }
 
 export const sampleProjects: Project[] = [
   {
-    title: 'AxeMax API Monitor', slug: 'axemax-api-monitor', featured: true,
-    summary: 'A real-time view into API health, latency, and service reliability.',
-    description: 'Tracks uptime, p95 latency and error rates for REST services, with alert thresholds and a history view for spotting regressions after a deploy.',
-    technologies: 'Java, Spring Boot, React, PostgreSQL', githubUrl: 'https://github.com/suniljsk',
+    title: 'Steward Connects', slug: 'steward-connects', featured: true, kind: 'client', company: 'Incedo · Steward Partners',
+    summary: 'A financial advisory workflow platform that takes account opening and maintenance requests from advisor to home office.',
+    description: 'Multi-stage workflow forms with role-based views for advisors, wealth managers and home-office reviewers, custodian-specific rules, validation for nested repeatable sections, audit trails and DocuSign phone authentication.',
+    technologies: 'React, Redux Saga, Formik, Spring Boot, PostgreSQL, Kafka, Camunda, AWS',
   },
   {
-    title: 'Personal Finance Hub', slug: 'personal-finance-hub',
-    summary: 'A calm, data-first dashboard for spending, savings, and investment goals.',
-    description: 'Categorises spending, tracks savings goals and summarises monthly trends in a single, uncluttered dashboard.',
-    technologies: 'TypeScript, React, Spring Boot', githubUrl: 'https://github.com/suniljsk',
+    title: 'Ford Pro Insurance', slug: 'ford-pro-insurance', kind: 'client', company: 'Cloud Halo · Ford Pro',
+    summary: 'Full-stack development on the Ford Pro Insurance platform — Spring Boot services behind React interfaces.',
+    technologies: 'Spring Boot, React, REST API',
   },
   {
-    title: 'Commerce Engine', slug: 'commerce-engine',
-    summary: 'A modular commerce foundation for catalog, cart, orders, and inventory.',
-    description: 'Separate modules for catalog, cart, orders and inventory behind a versioned REST API, packaged with Docker for local development.',
-    technologies: 'Java, REST API, PostgreSQL, Docker', githubUrl: 'https://github.com/suniljsk',
+    title: 'British Airways / IAG', slug: 'british-airways-iag', kind: 'client', company: 'TCS · IAG',
+    summary: 'Full-stack development on airline systems for British Airways and the IAG group, using Spring Boot and React.',
+    technologies: 'Spring Boot, React, REST API',
   },
+  {
+    title: 'AxeMax Studio', slug: 'axemax-studio', kind: 'personal', company: 'Personal project',
+    summary: 'This portfolio: a React website, Expo mobile app and Spring Boot API with JWT auth, Flyway migrations and CI/CD to GitHub Pages.',
+    technologies: 'React, TypeScript, React Native, Spring Boot, PostgreSQL, Docker, GitHub Actions',
+    githubUrl: 'https://github.com/suniljsk/axemax-studio', demoUrl: 'https://suniljsk.github.io/axemax-studio/app/',
+  },
+]
+
+// Most recent first. Dates/titles are left out where not yet provided.
+export const experience = [
+  { company: 'NTT DATA', role: 'Full-stack developer', focus: 'Spring Boot · React' },
+  { company: 'Incedo Technology Services', role: 'Senior Software Engineer', focus: 'Steward Connects — financial advisory workflows (BFSI)' },
+  { company: 'Cloud Halo Technology Services', role: 'Full-stack developer', focus: 'Ford Pro Insurance (insurance)' },
+  { company: 'Tata Consultancy Services', role: 'Full-stack developer', focus: 'British Airways / IAG (airline)' },
 ]
 
 export const services = [
@@ -46,5 +61,6 @@ export const skills = [
 
 export const techs = ['Java', 'Spring Boot', 'React', 'TypeScript', 'PostgreSQL', 'Docker', 'Playwright', 'GitHub Actions']
 
-export const CONTACT_EMAIL = 'axemax.hq@gmail.com'
-export const GITHUB_URL = 'https://github.com/suniljsk'
+export const CONTACT_EMAIL = links.email
+export const GITHUB_URL = links.github
+export const LINKEDIN_URL = links.linkedin

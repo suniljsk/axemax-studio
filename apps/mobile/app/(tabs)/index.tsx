@@ -20,13 +20,13 @@ export default function HomeScreen() {
         <Button label="View work" onPress={() => router.navigate('/work')} style={{ flex: 1 }} />
         <Button label="Let’s connect" icon="arrow-down-right" variant="ghost" onPress={() => router.navigate('/contact')} style={{ flex: 1 }} />
       </View>
-      <View style={st.chips}>{['Java & Spring Boot', 'React & TypeScript', 'API-first systems'].map(c => <Text key={c} style={st.chip}>• {c}</Text>)}</View>
+      <View style={st.chips}>{['BFSI', 'Insurance', 'Airline'].map(c => <Text key={c} style={st.chip}>• {c}</Text>)}</View>
     </View>
 
     <View style={[ui.card, st.profile]}>
       <View style={st.profileTop}>
         <View style={st.dots}>{['#ff6b6b', '#ffc65c', '#78e1b1'].map(c => <View key={c} style={[st.winDot, { backgroundColor: c }]} />)}</View>
-        <Text style={st.ready}>PDF READY</Text>
+        <Text style={st.ready}>5+ YRS</Text>
       </View>
       <View style={st.profileRow}>
         <View style={st.avatar}><Text style={st.avatarText}>SK</Text></View>
@@ -46,7 +46,7 @@ export default function HomeScreen() {
     {featured ? <ProjectCard project={featured} index={projects.indexOf(featured)} /> : null}
     <Button label={`See all ${projects.length} projects`} variant="ghost" onPress={() => router.navigate('/work')} />
 
-    <Text style={st.footer}>© {new Date().getFullYear()} AXEMAX STUDIO · BUILT WITH INTENTION</Text>
+    <Text style={st.footer}>© {new Date().getFullYear()} SUNIL KUMAR · AXEMAX STUDIO</Text>
   </Screen>
 }
 
