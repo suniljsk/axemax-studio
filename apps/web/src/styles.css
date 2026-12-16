@@ -26,6 +26,7 @@
   --cover: linear-gradient(120deg, #0a66c2 0%, #378fe9 55%, #a0c8f0 100%);
   --shadow: 0 0 0 1px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
   --green: #057642;
+  --panel: var(--card);
 }
 
 /* Dark (LinkedIn's dark mode) */
@@ -43,6 +44,7 @@
   --cover: linear-gradient(120deg, #0a3d6e 0%, #0a66c2 60%, #2d7fd0 100%);
   --shadow: 0 0 0 1px #38434f;
   --green: #44c18b;
+  --panel: var(--card);
 }
 :root[data-theme="dark"] { color-scheme: dark; }
 :root[data-theme="light"] { color-scheme: light; }
@@ -255,7 +257,7 @@ section.section-wrap + section.section-wrap { border-top: 1px solid var(--line);
 .builder-page h2 { font-size: clamp(40px, 6vw, 64px); line-height: 1.06; margin: 14px 0 18px; }
 .builder-page .hero-text { max-width: 620px; }
 .builder-features { margin-top: 48px; }
-.back-link { margin-bottom: 30px; }
+.back-link { display: flex; width: fit-content; margin-bottom: 26px; }
 
 /* ---------- Admin ---------- */
 .admin-panel { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 30px !important; margin-top: 30px; }
@@ -332,3 +334,16 @@ section.section-wrap + section.section-wrap { border-top: 1px solid var(--line);
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* Sign-in dialog: follow the site theme and larger text */
+.site-shell .auth-overlay { background: rgba(0, 0, 0, .55); }
+.site-shell .auth-card { background: var(--card); color: var(--text); border-color: var(--line); box-shadow: 0 12px 40px rgba(0,0,0,.25); font-size: 16px; }
+.site-shell .auth-card h2 { color: var(--text); }
+.site-shell .auth-mark { background: var(--accent); color: var(--on-accent); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; line-height: 1; letter-spacing: 0; border-radius: 8px; }
+.site-shell .auth-mark span { color: inherit; }
+.site-shell .auth-tabs button { font-size: 15px; }
+.site-shell .auth-tabs button.active { background: var(--accent-soft); color: var(--accent); }
+.site-shell .auth-submit { background: var(--accent); color: var(--on-accent); border-radius: var(--pill); font-size: 16px; }
+.site-shell .auth-form label { font-size: 15px; color: var(--text); }
+.site-shell .auth-form input { background: var(--card-2); color: var(--text); border-color: var(--line); font-size: 16px; }
+.site-shell .auth-privacy, .site-shell .auth-footnote, .site-shell .auth-subtitle { font-size: 14px; color: var(--muted); }
