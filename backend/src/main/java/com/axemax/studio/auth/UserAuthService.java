@@ -25,10 +25,13 @@ public class UserAuthService {
     private final JwtService jwtService;
     private final AccountNotificationService notifications;
     private final String adminEmail;
+    private final boolean verificationRequired;
 
     public UserAuthService(UserAccountRepository users, PasswordEncoder passwordEncoder,
         JwtService jwtService, AccountNotificationService notifications,
-        @Value("${app.admin.email}") String adminEmail) {
+        @Value("${app.admin.email}") String adminEmail,
+        @Value("${app.verification.required:true}") boolean verificationRequired) {
+        this.verificationRequired = verificationRequired;
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -59,6 +62,13 @@ public class UserAuthService {
         }
 
         UserAccount user = new UserAccount(username, email, phone, passwordEncoder.encode(request.password()));
+        if (!verificationRequired) {
+            // No email/SMS provider configured: accounts are usable straight away.
+            user.markEmailVerified();
+            user.markPhoneVerified();
+            users.saveAndFlush(user);
+            return new RegistrationResult(username, email, false, false, "Account created. You can sign in now.");
+        }
         String emailToken = randomToken();
         String otp = String.format("%06d", RANDOM.nextInt(1_000_000));
         user.setEmailVerification(sha256(emailToken), Instant.now().plus(24, ChronoUnit.HOURS));

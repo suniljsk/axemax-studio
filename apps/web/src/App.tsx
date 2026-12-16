@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import PortfolioBuilder from './PortfolioBuilder'
 import AccountAccess from './AccountAccess'
+import { apiUrl } from './api'
 import { projects as portfolioProjects, experience, links, type Project } from './portfolio'
 import { ArrowDownRight, ArrowRight, Github, Linkedin, Mail, Menu, X, ExternalLink, Code2, Layers3, Smartphone, Terminal, Sparkles, Sun, Moon, Pencil, Trash2, XCircle, FileText, Download, Briefcase } from 'lucide-react'
 
@@ -53,7 +54,7 @@ export default function App() {
   }, [theme])
 
   useEffect(() => {
-    fetch('/api/v1/projects?page=0&size=20')
+    fetch(apiUrl('/api/v1/projects?page=0&size=20'))
       .then(r => { if (!r.ok) throw new Error('API not ready'); return r.json() })
       .then(data => { const list = data.content ?? []; if (list.length) setProjects(list); setApiStatus('connected') })
       .catch(() => setApiStatus('demo'))
@@ -89,7 +90,7 @@ export default function App() {
   async function login(e: React.FormEvent) {
     e.preventDefault(); setNotice('')
     try {
-      const r = await fetch('/api/v1/auth/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({email, password}) })
+      const r = await fetch(apiUrl('/api/v1/auth/login'), { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({email, password}) })
       if (!r.ok) throw new Error('Login failed. Check the API and credentials.')
       const data = await r.json(); setToken(data.accessToken); setNotice('Admin session started.')
     } catch (err) { setNotice(err instanceof Error ? err.message : 'Could not log in.') }
@@ -107,7 +108,7 @@ export default function App() {
     if (project.id == null) { setNotice('Sample projects cannot be deleted.'); return }
     if (!window.confirm(`Delete “${project.title}”? This cannot be undone.`)) return
     try {
-      const r = await fetch(`/api/v1/admin/projects/${project.id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
+      const r = await fetch(apiUrl(`/api/v1/admin/projects/${project.id}`), { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
       if (!r.ok) throw new Error('Could not delete project. Check API logs.')
       setProjects(old => old.filter(p => p.id !== project.id)); setNotice('Project deleted.')
       if (editingId === project.id) resetProjectForm()
@@ -117,7 +118,7 @@ export default function App() {
     e.preventDefault(); setNotice('')
     const slug = projectSlug || projectTitle.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
     try {
-      const r = await fetch(editingId == null ? '/api/v1/admin/projects' : `/api/v1/admin/projects/${editingId}`, { method: editingId == null ? 'POST' : 'PUT', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({
+      const r = await fetch(apiUrl(editingId == null ? '/api/v1/admin/projects' : `/api/v1/admin/projects/${editingId}`), { method: editingId == null ? 'POST' : 'PUT', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({
         title: projectTitle, slug, summary: projectSummary, description: projectDescription || projectSummary,
         technologies: projectTech, status:'PUBLISHED', featured:false
       }) })
@@ -129,7 +130,7 @@ export default function App() {
     } catch (err) { setNotice(err instanceof Error ? err.message : 'Could not save project.') }
   }
 
-  if (builderOpen) return <PortfolioBuilder onClose={() => setBuilderOpen(false)} initialTheme={theme} />
+  if (builderOpen) return <PortfolioBuilder onClose={() => setBuilderOpen(false)} initialTheme={theme} token={userToken} onSessionExpired={() => { signOutUser(); setBuilderOpen(false); setPendingBuilder(true); setAccountOpen(true) }} />
 
   return <div className="site-shell" data-theme={theme}>
     <header className="topbar">

@@ -1,0 +1,39 @@
+# Render Blueprint: Spring Boot API + PostgreSQL.
+# Render dashboard → New → Blueprint → pick this repo. Free plans sleep when idle.
+services:
+  - type: web
+    name: axemax-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: axemax-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: axemax-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: axemax-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: axemax-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: axemax-db, property: password }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: axemax.hq@gmail.com
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: VERIFICATION_REQUIRED
+        value: "false"
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://suniljsk.github.io,http://localhost:5173,http://localhost:8081
+      - key: APP_PUBLIC_BASE_URL
+        value: https://suniljsk.github.io/axemax-studio/
+
+databases:
+  - name: axemax-db
+    plan: free
+    databaseName: axemax
+    user: axemax

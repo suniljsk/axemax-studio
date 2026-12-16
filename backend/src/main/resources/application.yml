@@ -1,12 +1,12 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
 spring:
   application:
     name: axemax-studio-api
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/axemax}
-    username: ${SPRING_DATASOURCE_USERNAME:axemax}
-    password: ${SPRING_DATASOURCE_PASSWORD:change-this-local-password}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:axemax}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USER:axemax}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:change-this-local-password}}
   jpa:
     open-in-view: false
     hibernate:
@@ -54,5 +54,8 @@ app:
       account-sid: ${TWILIO_ACCOUNT_SID:}
       auth-token: ${TWILIO_AUTH_TOKEN:}
       from-number: ${TWILIO_FROM_NUMBER:}
+  verification:
+    # Set VERIFICATION_REQUIRED=false when no SMTP/Twilio provider is configured
+    required: ${VERIFICATION_REQUIRED:true}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}

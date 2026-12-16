@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, CheckCircle2, Eye, EyeOff, ShieldCheck, X } from 'lucide-react'
 import './AccountAccess.css'
+import { apiUrl } from './api'
 
 type Props = {
   onClose: () => void
   onAuthenticated: (token: string, username: string) => void
 }
 
-type ApiMessage = { message?: string; detail?: string; title?: string; username?: string; accountVerified?: boolean; emailVerified?: boolean; phoneVerified?: boolean; accessToken?: string }
+type ApiMessage = { emailVerificationSent?: boolean; message?: string; detail?: string; title?: string; username?: string; accountVerified?: boolean; emailVerified?: boolean; phoneVerified?: boolean; accessToken?: string }
 
 export default function AccountAccess({ onClose, onAuthenticated }: Props) {
   const [mode, setMode] = useState<'login' | 'register' | 'verify'>('login')
@@ -30,7 +31,7 @@ export default function AccountAccess({ onClose, onAuthenticated }: Props) {
     if (!token || window.location.pathname !== '/verify-email') return
     setMode('verify')
     setBusy(true)
-    fetch('/api/v1/auth/user/verify-email?token=' + encodeURIComponent(token))
+    fetch(apiUrl('/api/v1/auth/user/verify-email?token=' + encodeURIComponent(token)))
       .then(async response => {
         const data = await response.json().catch(() => ({})) as ApiMessage
         if (!response.ok) throw new Error(data.message ?? data.detail ?? 'This verification link is invalid or expired.')
@@ -68,7 +69,7 @@ export default function AccountAccess({ onClose, onAuthenticated }: Props) {
         url = '/api/v1/auth/user/login'
         body = { identifier: username, password }
       }
-      const response = await fetch(url, {
+      const response = await fetch(apiUrl(url), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -80,7 +81,13 @@ export default function AccountAccess({ onClose, onAuthenticated }: Props) {
         onClose()
         return
       }
-      if (mode === 'register') {
+      if (mode === 'register' && data.emailVerificationSent === false) {
+        // Server is running without email/SMS verification: go straight to sign-in.
+        setMode('login')
+        setUsername(data.username ?? username)
+        setPassword('')
+        setNotice(data.message ?? 'Account created. You can sign in now.')
+      } else if (mode === 'register') {
         setMode('verify')
         setUsername(data.username ?? username)
         setNotice(data.message ?? 'Account created. Confirm your email and phone number before signing in.')
@@ -89,7 +96,7 @@ export default function AccountAccess({ onClose, onAuthenticated }: Props) {
         if (data.accountVerified) setMode('login')
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong.')
+      setError(err instanceof TypeError ? 'The server is not reachable right now. Please try again in a minute.' : err instanceof Error ? err.message : 'Something went wrong.')
     } finally {
       setBusy(false)
     }
