@@ -17,3 +17,14 @@
   .paper-entry,.paper-header{break-inside:avoid}
   .paper-footer{margin-top:18pt}
 }
+
+/* Save to account + required-field feedback */
+.builder-save{background:#0a66c2!important;color:#fff!important;border-color:#0a66c2!important}
+.builder-save:disabled{opacity:.6;cursor:progress}
+.builder-status{margin:0 0 14px;padding:12px 14px;border-radius:8px;font-size:15px;font-weight:600}
+.builder-status.ok{background:#e6f4ea;color:#05582f}
+.builder-status.error{background:#fdecea;color:#a1141a}
+.builder-errors{margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:8px;background:#fdecea;color:#a1141a;font-size:14px;line-height:1.6}
+.builder-shell [aria-invalid="true"]{border-color:#d93025!important;box-shadow:0 0 0 1px #d93025!important}
+.field-error{display:block;margin-top:5px;color:#d93025;font-size:13px;font-weight:600}
+.repeater-heading button:disabled{opacity:.35;cursor:not-allowed}
