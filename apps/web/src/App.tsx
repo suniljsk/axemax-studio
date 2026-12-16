@@ -4,7 +4,7 @@ import AccountAccess from './AccountAccess'
 import { apiUrl } from './api'
 import { rules } from './validation'
 import { projects as portfolioProjects, experience, links, type Project } from './portfolio'
-import { ArrowDownRight, ArrowRight, Github, Linkedin, Mail, Menu, X, ExternalLink, Code2, Layers3, Smartphone, Terminal, Sparkles, Sun, Moon, Pencil, Trash2, XCircle, FileText, Download, Briefcase } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, Github, Linkedin, Mail, Menu, X, ExternalLink, Code2, Layers3, Smartphone, Terminal, Sparkles, Sun, Moon, Pencil, Trash2, XCircle, FileText, Download, Briefcase, LogIn, LogOut, UserPlus, CheckCircle2, AlertCircle, UserCircle2 } from 'lucide-react'
 
 const samples = portfolioProjects
 const skills = [
@@ -25,7 +25,12 @@ export default function App() {
   const [userToken, setUserToken] = useState(() => sessionStorage.getItem('axemax-user-token') ?? '')
   const [userName, setUserName] = useState(() => sessionStorage.getItem('axemax-user-name') ?? '')
   const [pendingBuilder, setPendingBuilder] = useState(false)
-  const [builderOpen, setBuilderOpen] = useState(false)
+  const [builderOpen, setBuilderOpen] = useState(() => !!sessionStorage.getItem('axemax-user-token'))
+  const [toast, setToast] = useState<{ text: string; kind: 'ok' | 'info' | 'error' } | null>(null)
+  const [confirmSignOut, setConfirmSignOut] = useState(false)
+  const [gateMode, setGateMode] = useState<'login' | 'register'>('login')
+  useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 4000); return () => clearTimeout(id) }, [toast])
+  useEffect(() => { document.body.style.overflow = menuOpen ? 'hidden' : ''; return () => { document.body.style.overflow = '' } }, [menuOpen])
   const systemTheme = () => (window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark') as 'dark' | 'light'
   const storedTheme = () => { try { const v = localStorage.getItem('axemax-theme'); return v === 'light' || v === 'dark' ? v : null } catch { return null } }
   const [theme, setThemeState] = useState<'dark' | 'light'>(() => storedTheme() ?? systemTheme())
@@ -88,8 +93,23 @@ export default function App() {
     setUserToken(accessToken)
     setUserName(name)
     setAccountOpen(false)
-    if (pendingBuilder) setBuilderOpen(true)
     setPendingBuilder(false)
+    setMenuOpen(false)
+    setBuilderOpen(true)
+    window.scrollTo({ top: 0 })
+    setToast({ kind: 'ok', text: `Welcome, ${name}! You're signed in.` })
+  }
+
+  /** Ask before signing out. */
+  function requestSignOut() { setMenuOpen(false); setConfirmSignOut(true) }
+  function confirmAndSignOut() {
+    setConfirmSignOut(false)
+    signOutUser()
+    setBuilderOpen(false)
+    setGateMode('login')
+    window.scrollTo({ top: 0 })
+    if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search)
+    setToast({ kind: 'info', text: 'You have been signed out.' })
   }
 
   function signOutUser() {
@@ -97,7 +117,6 @@ export default function App() {
     sessionStorage.removeItem('axemax-user-name')
     setUserToken('')
     setUserName('')
-    setNotice('Signed out of your user account.')
   }
 
   async function login(e: React.FormEvent) {
@@ -145,16 +164,67 @@ export default function App() {
     } catch (err) { setNotice(err instanceof Error ? err.message : 'Could not save project.') }
   }
 
-  if (builderOpen) return <PortfolioBuilder onClose={() => setBuilderOpen(false)} initialTheme={theme} token={userToken} onSessionExpired={() => { signOutUser(); setBuilderOpen(false); setPendingBuilder(true); setAccountOpen(true) }} />
+  const toastView = toast && <div className={`toast toast-${toast.kind}`} role="status" aria-live="polite">{toast.kind === 'error' ? <AlertCircle size={18}/> : <CheckCircle2 size={18}/>}<span>{toast.text}</span><button aria-label="Dismiss" onClick={() => setToast(null)}><X size={16}/></button></div>
+  const confirmView = confirmSignOut && <div className="confirm-overlay" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setConfirmSignOut(false) }}>
+    <section className="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+      <span className="confirm-icon"><LogOut size={22}/></span>
+      <h3 id="confirm-title">Sign out?</h3>
+      <p id="confirm-text">You’re signed in as <b>{userName}</b>. Your saved portfolio stays in your account. Anything you haven’t saved stays only in this browser.</p>
+      <div className="confirm-actions"><button className="button button-quiet" autoFocus onClick={() => setConfirmSignOut(false)}>Cancel</button><button className="button button-primary" onClick={confirmAndSignOut}><LogOut size={16}/> Sign out</button></div>
+    </section>
+  </div>
+  const themeButton = <button className="theme-icon-toggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>{theme === 'dark' ? <Sun size={17}/> : <Moon size={17}/>}</button>
+  const brand = <a className="brand" href="#home" aria-label="AxeMax Studio home" onClick={() => setMenuOpen(false)}><span className="brand-mark">A<span>M</span></span><span className="brand-name">AXEMAX<span>STUDIO</span></span></a>
+  const scrim = menuOpen && <div className="nav-scrim" onClick={() => setMenuOpen(false)} aria-hidden="true"/>
+
+  // ---------- Signed out: the sign-in screen comes first ----------
+  if (!userToken) return <div className="site-shell" data-theme={theme}>
+    <header className="topbar">
+      {brand}
+      <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Open menu" aria-expanded={menuOpen}>{menuOpen ? <X/> : <Menu/>}</button>
+      <nav className={menuOpen ? 'nav-links nav-open' : 'nav-links'} aria-label="Account">
+        <div className="drawer-head"><span>Menu</span><button className="icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={18}/></button></div>
+        <button className={gateMode === 'login' ? 'nav-item nav-active' : 'nav-item'} onClick={() => { setGateMode('login'); setMenuOpen(false) }}><LogIn size={18}/> Sign in</button>
+        <button className={gateMode === 'register' ? 'nav-item nav-active' : 'nav-item'} onClick={() => { setGateMode('register'); setMenuOpen(false) }}><UserPlus size={18}/> Create account</button>
+        {themeButton}
+      </nav>
+    </header>
+    {scrim}
+    <main className="gate section-wrap">
+      <section className="gate-copy">
+        <div className="eyebrow"><span className="live-dot"/>AxeMax Studio</div>
+        <h1>Build a portfolio that <span>opens doors.</span></h1>
+        <p className="hero-text">Sign in to create your developer portfolio, save it to your account, and pick up where you left off on any device.</p>
+        <ul className="gate-points">
+          <li><CheckCircle2 size={18}/> Guided sections for profile, experience and projects</li>
+          <li><CheckCircle2 size={18}/> Saved to your account, ready on any device</li>
+          <li><CheckCircle2 size={18}/> Live preview and PDF export</li>
+        </ul>
+      </section>
+      <AccountAccess embedded initialMode={gateMode} onModeChange={m => { if (m !== 'verify') setGateMode(m) }} onClose={() => {}} onAuthenticated={handleUserAuthenticated} />
+    </main>
+    <footer className="footer section-wrap"><span>© {new Date().getFullYear()} SUNIL KUMAR · AXEMAX STUDIO</span><div className="footer-social"><a href={links.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={17}/></a><a href={links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={17}/></a></div></footer>
+    {toastView}
+  </div>
+
+  // ---------- Signed in: builder first ----------
+  if (builderOpen) return <>
+    <PortfolioBuilder onClose={() => { setBuilderOpen(false); window.scrollTo({ top: 0 }) }} initialTheme={theme} token={userToken} userName={userName} onSignOut={requestSignOut}
+      onSessionExpired={() => { signOutUser(); setBuilderOpen(false); setToast({ kind: 'error', text: 'Your session expired. Please sign in again.' }) }} />
+    {confirmView}{toastView}
+  </>
+
 
   return <div className="site-shell" data-theme={theme}>
     <header className="topbar">
-      <a className="brand" href="#home" aria-label="AxeMax Studio home"><span className="brand-mark">A<span>M</span></span><span className="brand-name">AXEMAX<span>STUDIO</span></span></a>
-      <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
+      {brand}
+      <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Open menu" aria-expanded={menuOpen}>{menuOpen ? <X/> : <Menu/>}</button>
       <nav className={menuOpen ? 'nav-links nav-open' : 'nav-links'}>
-        <a onClick={() => setMenuOpen(false)} href="#work">Work</a><a onClick={() => setMenuOpen(false)} href="#experience">Experience</a><a onClick={() => setMenuOpen(false)} href="#about">About</a><a onClick={() => setMenuOpen(false)} href="#contact">Contact</a><a onClick={() => setMenuOpen(false)} href="#builder" className={onBuilderPage ? 'nav-active' : undefined}>Builder</a>
+        <div className="drawer-head"><span>Menu</span><button className="icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={18}/></button></div>
+        <div className="drawer-user"><UserCircle2 size={34}/><span><b>{userName}</b><small>Signed in</small></span></div>
+        <a onClick={() => setMenuOpen(false)} href="#work">Work</a><a onClick={() => setMenuOpen(false)} href="#experience">Experience</a><a onClick={() => setMenuOpen(false)} href="#about">About</a><a onClick={() => setMenuOpen(false)} href="#contact">Contact</a><button className="nav-item" onClick={() => { setMenuOpen(false); setBuilderOpen(true); window.scrollTo({ top: 0 }) }}>My builder</button>
         <button className="theme-icon-toggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>{theme === 'dark' ? <Sun size={17}/> : <Moon size={17}/>}</button>
-        <a className="nav-cta nav-get-started" href={links.linkedin} target="_blank" rel="noreferrer">Connect <Linkedin size={14}/></a>
+        <button className="nav-item nav-signout" onClick={requestSignOut}><LogOut size={17}/> Sign out</button>
       </nav>
     </header>
 
@@ -166,7 +236,7 @@ export default function App() {
         <p className="hero-text">AxeMax Studio includes a guided portfolio builder with live preview and PDF export. Create a free account to save your work.</p>
         <div className="hero-actions">
           <button className="button button-primary" onClick={requestBuilder}>{userToken ? 'Open the builder' : 'Get started'} <ArrowRight size={16}/></button>
-          <button className="button button-quiet" onClick={() => { if (userToken) signOutUser(); else setAccountOpen(true) }}>{userToken ? `Sign out · ${userName}` : 'Sign in'}</button>
+          <button className="button button-quiet" onClick={requestSignOut}><LogOut size={16}/> Sign out · {userName}</button>
         </div>
         <div className="platform-grid builder-features">
           <article className="platform-card"><span className="platform-icon"><Pencil size={20}/></span><h3>Guided sections</h3><p>Profile, projects, skills and experience, one step at a time.</p></article>
@@ -239,6 +309,7 @@ export default function App() {
 
       <section className="contact-section section-wrap" id="contact"><div className="contact-panel"><div className="eyebrow"><Sparkles size={13}/> Let’s build something</div><h2>Have a challenge?<br/><span>Let’s talk about it.</span></h2><p>Interested in backend engineering, full-stack projects, or collaboration? I’d be happy to connect.</p><div className="contact-actions"><a className="button button-primary" href="mailto:axemax.hq@gmail.com"><Mail size={16}/> axemax.hq@gmail.com <ArrowRight size={15}/></a><a className="button button-quiet" href={links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16}/> LinkedIn</a><a className="button button-quiet" href={links.github} target="_blank" rel="noreferrer"><Github size={16}/> GitHub</a></div><p className="contact-plain">{links.email}</p></div></section>
     </main>}
+    {scrim}{confirmView}{toastView}
     {accountOpen && <AccountAccess onClose={() => { setAccountOpen(false); setPendingBuilder(false) }} onAuthenticated={handleUserAuthenticated} />}
     <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">A<span>M</span></span><span className="brand-name">AXEMAX<span>STUDIO</span></span></a><span>© {new Date().getFullYear()} SUNIL KUMAR · AXEMAX STUDIO</span><div className="footer-links"><button onClick={() => { setAdminOpen(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Studio admin</button><div className="footer-social"><a href={links.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={17}/></a><a href={links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={17}/></a></div></div></footer>
   </div>

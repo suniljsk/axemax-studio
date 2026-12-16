@@ -28,3 +28,7 @@
 .builder-shell [aria-invalid="true"]{border-color:#d93025!important;box-shadow:0 0 0 1px #d93025!important}
 .field-error{display:block;margin-top:5px;color:#d93025;font-size:13px;font-weight:600}
 .repeater-heading button:disabled{opacity:.35;cursor:not-allowed}
+.builder-user{font-size:13px;color:var(--builder-muted);white-space:nowrap}
+.builder-user b{color:var(--builder-text)}
+.builder-signout{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:760px){.builder-user{display:none}}

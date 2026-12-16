@@ -7,12 +7,16 @@ import { confirmPassword as confirmRule, normalizePhone, rules } from './validat
 type Props = {
   onClose: () => void
   onAuthenticated: (token: string, username: string) => void
+  /** Render inline on the sign-in screen instead of as a pop-up. */
+  embedded?: boolean
+  initialMode?: 'login' | 'register'
+  onModeChange?: (mode: 'login' | 'register' | 'verify') => void
 }
 
 type ApiMessage = { emailVerificationSent?: boolean; message?: string; detail?: string; title?: string; username?: string; accountVerified?: boolean; emailVerified?: boolean; phoneVerified?: boolean; accessToken?: string }
 
-export default function AccountAccess({ onClose, onAuthenticated }: Props) {
-  const [mode, setMode] = useState<'login' | 'register' | 'verify'>('login')
+export default function AccountAccess({ onClose, onAuthenticated, embedded = false, initialMode = 'login', onModeChange }: Props) {
+  const [mode, setMode] = useState<'login' | 'register' | 'verify'>(initialMode)
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
@@ -27,6 +31,8 @@ export default function AccountAccess({ onClose, onAuthenticated }: Props) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  useEffect(() => { onModeChange?.(mode) }, [mode])
+  useEffect(() => { setMode(initialMode); setFieldErrors({}); setError(''); setNotice('') }, [initialMode])
 
   // Rules per mode; keys match the API's field names.
   const ruleSet = (): Record<string, () => string> => mode === 'register' ? {
@@ -124,9 +130,8 @@ export default function AccountAccess({ onClose, onAuthenticated }: Props) {
     }
   }
 
-  return <div className="auth-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
-    <section className="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-      <button className="auth-close" type="button" aria-label="Close account panel" onClick={onClose}><X size={18}/></button>
+  const card = <section className={embedded ? "auth-card auth-embedded" : "auth-card"} role={embedded ? undefined : "dialog"} aria-modal={embedded ? undefined : true} aria-labelledby="auth-title">
+      {!embedded && <button className="auth-close" type="button" aria-label="Close account panel" onClick={onClose}><X size={18}/></button>}
       <div className="auth-brand"><span className="auth-mark">A<span>M</span></span><span>AXEMAX <b>STUDIO</b></span></div>
       <div className="auth-eyebrow"><ShieldCheck size={14}/> YOUR ACCOUNT, YOUR WORKSPACE</div>
       <h2 id="auth-title">{mode === 'register' ? 'Create your account.' : mode === 'verify' ? 'Verify your account.' : 'Welcome back.'}</h2>
@@ -172,5 +177,6 @@ export default function AccountAccess({ onClose, onAuthenticated }: Props) {
       <p className="auth-privacy">Fields marked * are required. We use your email and phone for account verification and essential account messages.</p>
       {legalPage && <div className="auth-legal-overlay" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setLegalPage(null) }}><section className="auth-legal" role="dialog" aria-modal="true" aria-labelledby="auth-legal-title"><button type="button" className="auth-close" onClick={() => setLegalPage(null)} aria-label="Close"><X size={18}/></button><h3 id="auth-legal-title">{legalPage === 'terms' ? 'Terms of Service' : 'Privacy Policy'}</h3>{legalPage === 'terms' ? <><p>Use AxeMax Studio lawfully and provide accurate registration information. Keep your password confidential and do not attempt to access another person's account or disrupt the service.</p><p>Portfolio drafts are currently stored in your browser. Creating an account does not yet sync drafts across devices. The service is provided as available and may change while in development.</p><p>Contact the AxeMax Studio team for questions about these terms.</p></> : <><p>AxeMax Studio collects your username, email address and phone number to create and verify your account and send essential account messages, including the verification and welcome emails.</p><p>Passwords are stored as secure password hashes. Verification tokens and phone codes are stored as hashes. Do not enter information you do not have permission to share.</p><p>Account data is stored in the application's database. Contact the AxeMax Studio team to request help with your account or personal data.</p></>}<button className="auth-submit" type="button" onClick={() => setLegalPage(null)}>Close</button></section></div>}
     </section>
-  </div>
+  if (embedded) return card
+  return <div className="auth-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>{card}</div>
 }

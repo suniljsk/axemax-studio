@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, ViewStyle } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Feather } from '@expo/vector-icons'
 import { useStyles, useTheme } from './theme'
+import { AccountButton } from './Overlays'
 
 export function Screen({ children }: { children: ReactNode }) {
   const s = useUi()
@@ -24,7 +25,7 @@ export function Brand({ right }: { right?: ReactNode }) {
   return <View style={s.brandRow}>
     <View style={s.logo}><Text style={s.logoText}>A</Text><Text style={s.logoText}>M</Text></View>
     <View><Text style={s.brand}>AXEMAX</Text><Text style={s.subbrand}>STUDIO</Text></View>
-    <View style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 10 }}>{right}<ThemeToggle /></View>
+    <View style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 10 }}>{right}<ThemeToggle /><AccountButton /></View>
   </View>
 }
 

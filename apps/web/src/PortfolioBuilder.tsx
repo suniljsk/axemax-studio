@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Download, Eye, FileText, Plus, Save, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowLeft, Download, Eye, FileText, LogOut, Plus, Save, Sparkles, Trash2 } from 'lucide-react'
 import { apiUrl, offlineMessage, readError } from './api'
 import { normalizePhone, rules } from './validation'
 import './PortfolioBuilder.css'
@@ -54,7 +54,7 @@ const tabFor = (key: string): 'profile' | 'experience' | 'projects' | 'education
   key.startsWith('experience') ? 'experience' : key.startsWith('projects') ? 'projects' : key === 'education' || key === 'certifications' ? 'education' : 'profile'
 const storageKey = 'axemax-portfolio-draft-v2'
 
-export default function PortfolioBuilder({ onClose, initialTheme = 'dark', token, onSessionExpired }: { onClose: () => void; initialTheme?: 'dark' | 'light'; token?: string; onSessionExpired?: () => void }) {
+export default function PortfolioBuilder({ onClose, initialTheme = 'dark', token, onSessionExpired, userName, onSignOut }: { onClose: () => void; initialTheme?: 'dark' | 'light'; token?: string; onSessionExpired?: () => void; userName?: string; onSignOut?: () => void }) {
   const [portfolio, setPortfolio] = useState<Portfolio>(() => {
     try {
       const saved = localStorage.getItem(storageKey)
@@ -159,7 +159,7 @@ export default function PortfolioBuilder({ onClose, initialTheme = 'dark', token
     { key: 'skills', label: 'Skills (at least 3, comma-separated)', placeholder: 'Java, React, SQL, communication...', multiline: true },
   ]
   return <div className={`builder-shell theme-${theme}`}>
-    <header className="builder-topbar no-print"><button className="builder-back" onClick={onClose}><ArrowLeft size={16}/> Back to AxeMax</button><div className="builder-brand"><span className="builder-brand-mark">A<span>M</span></span><span><strong>AXEMAX</strong><small>PORTFOLIO BUILDER</small></span></div><div className="builder-top-actions"><span className="save-indicator">● {savedLabel}</span><button className="builder-theme" onClick={() => setTheme(value => value === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? 'Light preview' : 'Dark preview'}</button><button className="builder-export" onClick={exportPdf}><Download size={15}/> Download PDF</button><button className="builder-export builder-save" onClick={saveToAccount} disabled={saving}><Save size={15}/> {saving ? 'Saving…' : 'Save to account'}</button></div></header>
+    <header className="builder-topbar no-print"><button className="builder-back" onClick={onClose}><ArrowLeft size={16}/> Home</button><div className="builder-brand"><span className="builder-brand-mark">A<span>M</span></span><span><strong>AXEMAX</strong><small>PORTFOLIO BUILDER</small></span></div><div className="builder-top-actions">{userName && <span className="builder-user">Signed in as <b>{userName}</b></span>}<span className="save-indicator">● {savedLabel}</span><button className="builder-theme" onClick={() => setTheme(value => value === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? 'Light preview' : 'Dark preview'}</button><button className="builder-export" onClick={exportPdf}><Download size={15}/> Download PDF</button><button className="builder-export builder-save" onClick={saveToAccount} disabled={saving}><Save size={15}/> {saving ? 'Saving…' : 'Save to account'}</button>{onSignOut && <button className="builder-theme builder-signout" onClick={onSignOut}><LogOut size={15}/> Sign out</button>}</div></header>
     <div className="builder-intro no-print"><div><div className="builder-eyebrow"><Sparkles size={13}/> YOUR NEXT CHAPTER STARTS HERE</div><h1>Build a portfolio that<br/><span>opens doors.</span></h1><p>Add your details, preview your story, and export a polished portfolio PDF. All fields are required. Save to your account to keep it and load it on any device.</p></div><div className="builder-step-note"><FileText size={22}/><span><strong>Made for your next opportunity</strong><small>Recruiters · Clients · Collaborators</small></span></div></div>
     <main className="builder-workspace">
       <section className="builder-editor no-print"><div className="editor-heading"><div><span className="builder-eyebrow">STEP 01 — YOUR CONTENT</span><h2>Tell your story</h2></div><span className="completion-pill">{[portfolio.name, portfolio.role, portfolio.summary, portfolio.skills].filter(v => v.trim()).length}/4 essentials</span></div>
