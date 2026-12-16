@@ -1,58 +1,57 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { experience, skills, techs } from '../../src/data'
-import { colors, mono, type } from '../../src/theme'
-import { Brand, IconBox, Screen, SectionHead, s as ui } from '../../src/ui'
+import { useStyles, useTheme } from '../../src/theme'
+import { Brand, IconBox, Screen, SectionHead, Tag, useUi } from '../../src/ui'
 
 export default function AboutScreen() {
+  const { c, t } = useTheme()
+  const ui = useUi()
+  const st = useSt()
   return <Screen>
     <Brand />
-    <SectionHead kicker="A LITTLE ABOUT ME" title="Curious by nature." accent="Engineer by craft." />
-    <Text style={[type.body, { color: colors.text, fontSize: 16, lineHeight: 26 }]}>I’m a software developer who enjoys building dependable backend systems and intuitive web experiences.</Text>
-    <Text style={[type.body, { marginTop: 14 }]}>My day-to-day interests include Java, Spring Boot, REST API design, relational databases, and connecting services in a maintainable way. I also work with React and TypeScript to understand the product end to end.</Text>
-    <Text style={[type.body, { marginTop: 14 }]}>I value readable code, continuous learning, thoughtful collaboration, and solving the actual problem—not adding complexity for its own sake. Across BFSI, insurance and airline projects I’ve worked on both sides of the stack — Spring Boot services, event-driven integrations and React front ends.</Text>
+    <SectionHead kicker="A little about me" title="Curious by nature." accent="Engineer by craft." />
+    <View style={ui.card}>
+      <Text style={[t.body, { color: c.text, fontSize: 18, lineHeight: 27, fontWeight: '500' }]}>I’m a software developer who enjoys building dependable backend systems and intuitive web experiences.</Text>
+      <Text style={[t.body, { marginTop: 12 }]}>My day-to-day interests include Java, Spring Boot, REST API design, relational databases, and connecting services in a maintainable way. I also work with React and TypeScript to understand the product end to end.</Text>
+      <Text style={[t.body, { marginTop: 12 }]}>Across BFSI, insurance and airline projects I’ve worked on both sides of the stack — Spring Boot services, event-driven integrations and React front ends.</Text>
+      <View style={st.stats}>
+        {[['5+', 'Years building'], ['3', 'Domains'], ['4', 'Companies']].map(([n, l]) => <View key={l} style={{ flex: 1 }}>
+          <Text style={st.statNum}>{n}</Text><Text style={t.small}>{l}</Text>
+        </View>)}
+      </View>
+    </View>
 
-    <View style={st.stats}>
-      {[['5+', 'Years building'], ['3', 'Domains: BFSI,\ninsurance, airline'], ['∞', 'Curiosity']].map(([n, l]) => <View key={l} style={st.stat}>
-        <Text style={st.statNum}>{n}</Text><Text style={st.statLabel}>{l}</Text>
+    <SectionHead kicker="Where I’ve worked" title="Experience across" accent="BFSI, insurance, airlines." />
+    <View style={[ui.card, { padding: 0 }]}>
+      {experience.map((e, i) => <View key={e.company} style={[st.exp, i > 0 && st.expBorder]}>
+        <View style={st.logo}><Text style={st.logoText}>{e.company.split(' ').map(w => w[0]).join('').slice(0, 2)}</Text></View>
+        <View style={{ flex: 1 }}>
+          <Text style={[t.h3, { fontSize: 18 }]}>{e.company}</Text>
+          <Text style={[t.body, { color: c.text, fontSize: 16 }]}>{e.role}</Text>
+          <Text style={[t.small, { marginTop: 2 }]}>{e.focus}</Text>
+        </View>
       </View>)}
     </View>
 
-    <SectionHead kicker="WHERE I’VE WORKED" title="Experience across" accent="BFSI, insurance, airlines." />
-    <View style={st.timeline}>
-      {experience.map((e, i) => <View key={e.company} style={st.tItem}>
-        <View style={[st.tDot, i === 0 && st.tDotNow]} />
-        <Text style={[type.h3, { fontSize: 16 }]}>{e.company}</Text>
-        <Text style={st.tRole}>{e.role}</Text>
-        <Text style={[type.small, { marginTop: 2 }]}>{e.focus}</Text>
-      </View>)}
-    </View>
-
-    <SectionHead kicker="TOOLS OF THE TRADE" title="Built with" accent="intention." note="Reliable foundations for ideas that keep growing." />
-    <View style={st.grid}>
-      {skills.map(sk => <View key={sk.n} style={[ui.card, st.skill]}>
-        <View style={st.row}><IconBox name={sk.icon} /><Text style={st.num}>{sk.n}</Text></View>
-        <Text style={[type.h3, { fontSize: 14, marginTop: 14 }]}>{sk.title}</Text>
-        <Text style={[type.small, { fontSize: 11, marginTop: 4 }]}>{sk.items}</Text>
-      </View>)}
-    </View>
-    <View style={st.techs}>{techs.map(t => <Text key={t} style={st.tech}>{t}</Text>)}</View>
+    <SectionHead kicker="Tools of the trade" title="Built with" accent="intention." note="Reliable foundations for ideas that keep growing." />
+    {skills.map(sk => <View key={sk.n} style={[ui.card, st.skill]}>
+      <IconBox name={sk.icon} />
+      <View style={{ flex: 1 }}>
+        <Text style={[t.h3, { fontSize: 18 }]}>{sk.title}</Text>
+        <Text style={[t.small, { marginTop: 2 }]}>{sk.items}</Text>
+      </View>
+    </View>)}
+    <View style={st.techs}>{techs.map(x => <Tag key={x} label={x} />)}</View>
   </Screen>
 }
 
-const st = StyleSheet.create({
-  timeline: { borderLeftWidth: 1, borderLeftColor: colors.borderStrong, marginLeft: 6, paddingLeft: 20, gap: 22 },
-  tItem: { position: 'relative' },
-  tDot: { position: 'absolute', left: -27, top: 5, width: 12, height: 12, borderRadius: 6, backgroundColor: '#9c8bff55', borderWidth: 1, borderColor: '#9c8bff88' },
-  tDotNow: { backgroundColor: colors.accent, borderColor: colors.accent },
-  tRole: { ...mono, fontSize: 11, color: colors.accent, marginTop: 3 },
-  stats: { flexDirection: 'row', gap: 10, marginTop: 26 },
-  stat: { flex: 1, borderTopWidth: 1, borderTopColor: colors.borderStrong, paddingTop: 12 },
-  statNum: { fontSize: 26, fontWeight: '800', color: colors.accent },
-  statLabel: { fontSize: 11, color: colors.muted, marginTop: 4, lineHeight: 16 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  skill: { width: '47.5%', padding: 14 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  num: { ...mono, fontSize: 10, color: colors.subtle },
-  techs: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 22, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border },
-  tech: { ...mono, fontSize: 11, color: '#8f95a9' },
-})
+const useSt = () => useStyles(c => StyleSheet.create({
+  stats: { flexDirection: 'row', gap: 10, marginTop: 18, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.border },
+  statNum: { fontSize: 26, fontWeight: '700', color: c.accent },
+  exp: { flexDirection: 'row', gap: 14, padding: 18 },
+  expBorder: { borderTopWidth: 1, borderTopColor: c.border },
+  logo: { width: 52, height: 52, borderRadius: 8, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  logoText: { fontSize: 17, fontWeight: '700', color: c.accent },
+  skill: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 10, padding: 16 },
+  techs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+}))

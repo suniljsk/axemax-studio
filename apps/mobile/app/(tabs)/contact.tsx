@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, TextInput, View } from 'react-native'
-import { Feather } from '@expo/vector-icons'
 import { sendContactMessage } from '../../src/api'
 import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from '../../src/data'
-import { colors, mono, type } from '../../src/theme'
-import { Brand, Button, Screen, s as ui } from '../../src/ui'
+import { useStyles, useTheme } from '../../src/theme'
+import { Brand, Button, Screen, useUi } from '../../src/ui'
 
 type State = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind: 'error'; message: string }
 
 export default function ContactScreen() {
+  const { c, t } = useTheme()
+  const ui = useUi()
+  const st = useSt()
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
   const [state, setState] = useState<State>({ kind: 'idle' })
   const set = (k: keyof typeof form) => (v: string) => setForm(f => ({ ...f, [k]: v }))
@@ -25,35 +27,33 @@ export default function ContactScreen() {
     <Screen>
       <Brand />
       <View style={[ui.card, st.hero]}>
-        <View style={st.kickerRow}><Feather name="zap" size={12} color={colors.accentSoft} /><Text style={type.kicker}>LET’S BUILD SOMETHING</Text></View>
-        <Text style={[type.h2, { marginTop: 12 }]}>Have a challenge?{'\n'}<Text style={{ color: colors.accent }}>Let’s talk about it.</Text></Text>
-        <Text style={[type.small, { marginTop: 12 }]}>Interested in backend engineering, full-stack projects, or collaboration? I’d be happy to connect.</Text>
-        <Button label={CONTACT_EMAIL} icon="mail" onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)} style={{ marginTop: 18 }} />
+        <Text style={t.kicker}>Let’s build something</Text>
+        <Text style={[t.h2, { marginTop: 8 }]}>Have a challenge?{'\n'}<Text style={{ color: c.accent }}>Let’s talk about it.</Text></Text>
+        <Text style={[t.body, { marginTop: 10 }]}>Interested in backend engineering, full-stack projects, or collaboration? I’d be happy to connect.</Text>
+        <Button label="Connect on LinkedIn" icon="linkedin" onPress={() => Linking.openURL(LINKEDIN_URL)} style={{ marginTop: 18 }} />
+        <Button label="Email me" icon="mail" variant="ghost" onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)} style={{ marginTop: 10 }} />
+        <Text style={[t.small, { marginTop: 10, textAlign: 'center' }]}>{CONTACT_EMAIL}</Text>
       </View>
 
-      <Text style={[type.kicker, { marginTop: 30, marginBottom: 14 }]}>OR SEND A MESSAGE</Text>
-      {([['name', 'Your name', false], ['email', 'Email address', false], ['subject', 'Subject', false], ['message', 'Tell me about the project…', true]] as const).map(([k, ph, multi]) =>
-        <TextInput key={k} value={form[k]} onChangeText={set(k)} placeholder={ph} placeholderTextColor={colors.subtle}
-          style={[st.input, multi && { height: 120, textAlignVertical: 'top' }]} multiline={multi}
-          keyboardType={k === 'email' ? 'email-address' : 'default'} autoCapitalize={k === 'email' ? 'none' : 'sentences'} />)}
-
-      {state.kind === 'error' ? <Text style={st.error}>{state.message}</Text> : null}
-      {state.kind === 'sent' ? <Text style={st.ok}>Thanks — your message was sent.</Text> : null}
-      <Button label={state.kind === 'sending' ? 'Sending…' : 'Send message'} icon="send" onPress={submit} style={{ marginTop: 6 }} />
-
-      <View style={st.links}>
-        <Button label="GitHub" icon="github" variant="ghost" onPress={() => Linking.openURL(GITHUB_URL)} style={{ flex: 1 }} />
-        <Button label="LinkedIn" icon="linkedin" variant="ghost" onPress={() => Linking.openURL(LINKEDIN_URL)} style={{ flex: 1 }} />
+      <Text style={[t.kicker, { marginTop: 28, marginBottom: 12 }]}>Or send a message</Text>
+      <View style={ui.card}>
+        {([['name', 'Your name', false], ['email', 'Email address', false], ['subject', 'Subject', false], ['message', 'Tell me about the project…', true]] as const).map(([k, ph, multi]) =>
+          <TextInput key={k} value={form[k]} onChangeText={set(k)} placeholder={ph} placeholderTextColor={c.subtle}
+            style={[st.input, multi && { height: 130, textAlignVertical: 'top' }]} multiline={multi}
+            keyboardType={k === 'email' ? 'email-address' : 'default'} autoCapitalize={k === 'email' ? 'none' : 'sentences'} />)}
+        {state.kind === 'error' ? <Text style={st.error}>{state.message}</Text> : null}
+        {state.kind === 'sent' ? <Text style={st.ok}>Thanks — your message was sent.</Text> : null}
+        <Button label={state.kind === 'sending' ? 'Sending…' : 'Send message'} icon="send" onPress={submit} style={{ marginTop: 4 }} />
       </View>
+
+      <Button label="GitHub" icon="github" variant="ghost" onPress={() => Linking.openURL(GITHUB_URL)} style={{ marginTop: 18 }} />
     </Screen>
   </KeyboardAvoidingView>
 }
 
-const st = StyleSheet.create({
-  hero: { marginTop: 24, backgroundColor: '#141626', borderColor: '#aaa0ff40', padding: 22 },
-  kickerRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  input: { borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, borderRadius: 10, color: colors.text, fontSize: 14, paddingHorizontal: 14, paddingVertical: 13, marginBottom: 10 },
-  error: { ...mono, fontSize: 11, color: '#ff9b9b', marginBottom: 8 },
-  ok: { ...mono, fontSize: 11, color: colors.live, marginBottom: 8 },
-  links: { flexDirection: 'row', gap: 10, marginTop: 24 },
-})
+const useSt = () => useStyles(c => StyleSheet.create({
+  hero: { marginTop: 20, borderTopWidth: 5, borderTopColor: c.accent },
+  input: { borderWidth: 1, borderColor: c.border, backgroundColor: c.card2, borderRadius: 8, color: c.text, fontSize: 17, paddingHorizontal: 14, paddingVertical: 13, marginBottom: 10 },
+  error: { fontSize: 15, color: '#e0565b', marginBottom: 8 },
+  ok: { fontSize: 15, color: c.green, marginBottom: 8 },
+}))

@@ -1,18 +1,19 @@
 import { Tabs } from 'expo-router'
 import { Feather } from '@expo/vector-icons'
-import { colors } from '../../src/theme'
+import { useTheme } from '../../src/theme'
 
-const icons = { index: 'home', work: 'grid', about: 'user', contact: 'mail' } as const
+const icons = { index: 'home', work: 'briefcase', about: 'user', contact: 'mail' } as const
 
 export default function TabsLayout() {
+  const { c } = useTheme()
   return <Tabs screenOptions={({ route }) => ({
     headerShown: false,
-    sceneStyle: { backgroundColor: colors.bg },
-    tabBarStyle: { backgroundColor: '#0d0f18', borderTopColor: colors.border, height: 64, paddingTop: 6, paddingBottom: 8 },
-    tabBarActiveTintColor: colors.accent,
-    tabBarInactiveTintColor: colors.subtle,
-    tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-    tabBarIcon: ({ color, size }) => <Feather name={icons[route.name as keyof typeof icons] ?? 'circle'} size={size - 3} color={color} />,
+    sceneStyle: { backgroundColor: c.bg },
+    tabBarStyle: { backgroundColor: c.tabBar, borderTopColor: c.border, height: 68, paddingTop: 6, paddingBottom: 10 },
+    tabBarActiveTintColor: c.text,
+    tabBarInactiveTintColor: c.subtle,
+    tabBarLabelStyle: { fontSize: 13, fontWeight: '600' },
+    tabBarIcon: ({ color }) => <Feather name={icons[route.name as keyof typeof icons] ?? 'circle'} size={23} color={color} />,
   })}>
     <Tabs.Screen name="index" options={{ title: 'Home' }} />
     <Tabs.Screen name="work" options={{ title: 'Work' }} />

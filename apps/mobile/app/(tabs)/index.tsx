@@ -1,71 +1,71 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Linking, StyleSheet, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { useProjects } from '../../src/api'
-import { services } from '../../src/data'
+import { LINKEDIN_URL, services } from '../../src/data'
 import { ProjectCard } from '../../src/ProjectCard'
-import { colors, mono, type } from '../../src/theme'
-import { Brand, Button, IconBox, Screen, SectionHead, StatusPill, s as ui } from '../../src/ui'
+import { useStyles, useTheme } from '../../src/theme'
+import { Brand, Button, IconBox, Screen, SectionHead, StatusPill, useUi } from '../../src/ui'
 
 export default function HomeScreen() {
   const { projects, status } = useProjects()
+  const { c, t } = useTheme()
+  const ui = useUi()
+  const st = useSt()
   const featured = projects.find(p => p.featured) ?? projects[0]
   return <Screen>
     <Brand right={<StatusPill live={status === 'live'} />} />
 
     <View style={st.hero}>
-      <View style={st.kickerRow}><View style={st.liveDot} /><Text style={type.kicker}>JAVA BACKEND · FULL-STACK</Text></View>
-      <Text style={[type.h1, { marginTop: 18 }]}>Building digital{'\n'}<Text style={{ color: colors.accent }}>things that matter.</Text></Text>
-      <Text style={[type.body, { marginTop: 18 }]}>Hey, I’m Sunil Kumar — a software developer focused on Java, Spring Boot, React, and reliable APIs. I enjoy turning complex problems into clear, useful digital experiences.</Text>
+      <View style={st.kickerRow}><View style={st.liveDot} /><Text style={t.kicker}>Java backend · Full-stack</Text></View>
+      <Text style={[t.h1, { marginTop: 14 }]}>Building digital{'\n'}<Text style={{ color: c.accent }}>things that matter.</Text></Text>
+      <Text style={[t.body, { marginTop: 16 }]}>Hey, I’m Sunil Kumar — a software developer focused on Java, Spring Boot, React, and reliable APIs. I enjoy turning complex problems into clear, useful digital experiences.</Text>
       <View style={st.ctaRow}>
-        <Button label="View work" onPress={() => router.navigate('/work')} style={{ flex: 1 }} />
-        <Button label="Let’s connect" icon="arrow-down-right" variant="ghost" onPress={() => router.navigate('/contact')} style={{ flex: 1 }} />
+        <Button label="View work" icon="briefcase" onPress={() => router.navigate('/work')} style={{ flex: 1 }} />
+        <Button label="Connect" icon="linkedin" variant="ghost" onPress={() => Linking.openURL(LINKEDIN_URL)} style={{ flex: 1 }} />
       </View>
-      <View style={st.chips}>{['BFSI', 'Insurance', 'Airline'].map(c => <Text key={c} style={st.chip}>• {c}</Text>)}</View>
     </View>
 
     <View style={[ui.card, st.profile]}>
-      <View style={st.profileTop}>
-        <View style={st.dots}>{['#ff6b6b', '#ffc65c', '#78e1b1'].map(c => <View key={c} style={[st.winDot, { backgroundColor: c }]} />)}</View>
-        <Text style={st.ready}>5+ YRS</Text>
-      </View>
-      <View style={st.profileRow}>
-        <View style={st.avatar}><Text style={st.avatarText}>SK</Text></View>
-        <View><Text style={type.h3}>Sunil Kumar</Text><Text style={{ color: colors.accent, fontSize: 12, marginTop: 2 }}>Full-stack developer</Text><Text style={[type.small, { fontSize: 11 }]}>Java · React · Spring Boot</Text></View>
+      <View style={[st.cover, { backgroundColor: c.cover }]} />
+      <View style={st.avatar}><Text style={st.avatarText}>SK</Text></View>
+      <Text style={[t.h3, { fontSize: 23, textAlign: 'center' }]}>Sunil Kumar</Text>
+      <Text style={[t.body, { color: c.text, textAlign: 'center', marginTop: 2 }]}>Full-stack developer · Java · Spring Boot · React</Text>
+      <Text style={[t.small, { textAlign: 'center', marginTop: 2 }]}>NTT DATA · Incedo · Cloud Halo · TCS</Text>
+      <View style={st.stats}>
+        {[['5+', 'Years'], ['3', 'Domains'], [String(projects.length), 'Projects']].map(([n, l]) => <View key={l} style={{ alignItems: 'center', flex: 1 }}>
+          <Text style={st.statNum}>{n}</Text><Text style={t.small}>{l}</Text>
+        </View>)}
       </View>
     </View>
 
-    <SectionHead kicker="HOW I CAN HELP" title="Thoughtful code." accent="Useful outcomes." note="From backend services to polished interfaces, I build with clarity, performance, and purpose." />
+    <SectionHead kicker="How I can help" title="Thoughtful code." accent="Useful outcomes." note="From backend services to polished interfaces, I build with clarity, performance, and purpose." />
     {services.map(sv => <View key={sv.n} style={[ui.card, { marginBottom: 12 }]}>
       <View style={st.cardTop}><IconBox name={sv.icon} /><Text style={st.num}>{sv.n}</Text></View>
-      <Text style={[type.h3, { marginTop: 14 }]}>{sv.title}</Text>
-      <Text style={[type.small, { marginTop: 6 }]}>{sv.copy}</Text>
-      <Text style={[type.kicker, { marginTop: 12, fontSize: 9 }]}>{sv.tags}</Text>
+      <Text style={[t.h3, { marginTop: 14 }]}>{sv.title}</Text>
+      <Text style={[t.body, { fontSize: 16, lineHeight: 24, marginTop: 6 }]}>{sv.copy}</Text>
+      <Text style={[t.kicker, { marginTop: 12, fontSize: 14 }]}>{sv.tags}</Text>
     </View>)}
 
-    <SectionHead kicker="FEATURED BUILD" title="Work with" accent="purpose." />
+    <SectionHead kicker="Featured work" title="Work with" accent="purpose." />
     {featured ? <ProjectCard project={featured} index={projects.indexOf(featured)} /> : null}
-    <Button label={`See all ${projects.length} projects`} variant="ghost" onPress={() => router.navigate('/work')} />
+    <Button label={`See all ${projects.length} projects`} icon="grid" variant="ghost" onPress={() => router.navigate('/work')} />
 
-    <Text style={st.footer}>© {new Date().getFullYear()} SUNIL KUMAR · AXEMAX STUDIO</Text>
+    <Text style={st.footer}>© {new Date().getFullYear()} Sunil Kumar · AxeMax Studio</Text>
   </Screen>
 }
 
-const st = StyleSheet.create({
-  hero: { paddingTop: 36, paddingBottom: 28 },
+const useSt = () => useStyles(c => StyleSheet.create({
+  hero: { paddingTop: 28, paddingBottom: 24 },
   kickerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.live },
-  ctaRow: { flexDirection: 'row', gap: 10, marginTop: 26 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 20 },
-  chip: { ...mono, fontSize: 11, color: '#8f95a9' },
-  profile: { transform: [{ rotate: '-2deg' }], marginHorizontal: 6, marginBottom: 8 },
-  profileTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  dots: { flexDirection: 'row', gap: 6 },
-  winDot: { width: 8, height: 8, borderRadius: 4 },
-  ready: { ...mono, fontSize: 9, color: colors.live, backgroundColor: '#78e1b11a', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4, overflow: 'hidden' },
-  profileRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 16 },
-  avatar: { width: 50, height: 50, borderRadius: 12, backgroundColor: '#b7c3ff', alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontWeight: '800', fontSize: 16, color: '#1a1b2e' },
+  liveDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: c.green },
+  ctaRow: { flexDirection: 'row', gap: 10, marginTop: 22 },
+  profile: { paddingTop: 0, overflow: 'hidden', marginBottom: 4 },
+  cover: { height: 84, marginHorizontal: -20 },
+  avatar: { width: 96, height: 96, borderRadius: 48, backgroundColor: c.avatarBg, borderWidth: 4, borderColor: c.card, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginTop: -48, marginBottom: 10 },
+  avatarText: { fontWeight: '700', fontSize: 30, color: c.avatarText },
+  stats: { flexDirection: 'row', marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.border },
+  statNum: { fontSize: 23, fontWeight: '700', color: c.accent },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  num: { ...mono, fontSize: 10, color: colors.subtle },
-  footer: { ...mono, textAlign: 'center', color: colors.subtle, fontSize: 9, letterSpacing: 1.1, marginTop: 36 },
-})
+  num: { fontSize: 14, fontWeight: '600', color: c.subtle },
+  footer: { textAlign: 'center', color: c.subtle, fontSize: 14, marginTop: 32 },
+}))
