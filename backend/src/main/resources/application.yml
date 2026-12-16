@@ -31,6 +31,10 @@ spring:
   jackson:
     default-property-inclusion: non_null
 management:
+  health:
+    # No SMTP server on the free host; don't let the mail check mark the API as down.
+    mail:
+      enabled: ${MAIL_HEALTH_ENABLED:false}
   endpoints:
     web:
       exposure:
