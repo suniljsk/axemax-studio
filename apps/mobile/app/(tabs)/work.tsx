@@ -3,11 +3,14 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useProjects } from '../../src/api'
 import { ProjectCard } from '../../src/ProjectCard'
-import { colors, mono, type } from '../../src/theme'
-import { Brand, SectionHead, StatusPill, s as ui } from '../../src/ui'
+import { useStyles, useTheme } from '../../src/theme'
+import { Brand, SectionHead, StatusPill, useUi } from '../../src/ui'
 
 export default function WorkScreen() {
   const { projects, status, refresh } = useProjects()
+  const { c } = useTheme()
+  const ui = useUi()
+  const st = useSt()
   const [filter, setFilter] = useState('All')
   const [refreshing, setRefreshing] = useState(false)
   const categories = useMemo(() => ['All', ...Array.from(new Set(projects.flatMap(p => p.technologies.split(',').map(t => t.trim()).filter(Boolean))))], [projects])
@@ -17,16 +20,16 @@ export default function WorkScreen() {
 
   return <SafeAreaView style={ui.safe} edges={['top']}>
     <ScrollView contentContainerStyle={ui.scroll} stickyHeaderIndices={[2]} showsVerticalScrollIndicator={false}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />}>
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.accent} />}>
       <Brand right={<StatusPill live={status === 'live'} />} />
-      <SectionHead kicker="SELECTED WORK" title="Work with" accent="purpose." note="Enterprise client work and personal builds." />
+      <SectionHead kicker="Selected work" title="Work with" accent="purpose." note="Enterprise client work and personal builds." />
       <View style={st.filterBar}>
-        <Text style={st.count}>{String(visible.length).padStart(2, '0')} PROJECTS</Text>
+        <Text style={st.count}>{visible.length} projects</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          {categories.map(c => {
-            const active = c === filter
-            return <Pressable key={c} onPress={() => setFilter(c)} style={[st.filter, active && st.filterActive]} accessibilityState={{ selected: active }}>
-              <Text style={[st.filterText, active && { color: colors.text }]}>{c}</Text>
+          {categories.map(cat => {
+            const active = cat === filter
+            return <Pressable key={cat} onPress={() => setFilter(cat)} style={[st.filter, active && st.filterActive]} accessibilityState={{ selected: active }}>
+              <Text style={[st.filterText, active && { color: '#fff' }]}>{cat}</Text>
             </Pressable>
           })}
         </ScrollView>
@@ -36,13 +39,10 @@ export default function WorkScreen() {
   </SafeAreaView>
 }
 
-const st = StyleSheet.create({
-  filterBar: { backgroundColor: colors.bg, paddingVertical: 12, marginBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 10 },
-  count: { ...mono, fontSize: 10, color: colors.subtle, letterSpacing: 1.2 },
-  filter: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 7, paddingHorizontal: 12, paddingVertical: 7 },
-  filterActive: { backgroundColor: colors.accentBg, borderColor: '#9c8bffaa' },
-  filterText: { fontSize: 12, color: colors.muted },
-  note: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 4 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.live, marginTop: 5 },
-  noteText: { ...mono, ...type.small, fontSize: 10, flex: 1, color: colors.subtle },
-})
+const useSt = () => useStyles(c => StyleSheet.create({
+  filterBar: { backgroundColor: c.bg, paddingVertical: 12, marginBottom: 6, gap: 10 },
+  count: { fontSize: 15, fontWeight: '600', color: c.muted },
+  filter: { borderWidth: 1, borderColor: c.border, backgroundColor: c.card, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 8 },
+  filterActive: { backgroundColor: c.green, borderColor: c.green },
+  filterText: { fontSize: 15, fontWeight: '600', color: c.muted },
+}))
