@@ -56,15 +56,17 @@ public class ProjectService {
     }
 
     public record ProjectRequest(
-        @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max=160) String title,
-        @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Pattern(regexp="[a-z0-9]+(?:-[a-z0-9]+)*") @jakarta.validation.constraints.Size(max=180) String slug,
-        @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max=320) String summary,
-        @jakarta.validation.constraints.NotBlank String description,
-        @jakarta.validation.constraints.Size(max=500) String githubUrl,
-        @jakarta.validation.constraints.Size(max=500) String demoUrl,
-        @jakarta.validation.constraints.Size(max=1000) String imageUrl,
-        @jakarta.validation.constraints.Size(max=1000) String technologies,
-        @jakarta.validation.constraints.Pattern(regexp="DRAFT|PUBLISHED") String status,
+        @jakarta.validation.constraints.NotBlank(message="Title is required") @jakarta.validation.constraints.Size(min=3, max=160, message="Title must be 3–160 characters") String title,
+        @jakarta.validation.constraints.NotBlank(message="Slug is required") @jakarta.validation.constraints.Size(max=180)
+        @jakarta.validation.constraints.Pattern(regexp=com.axemax.studio.web.FieldRules.SLUG, message="Slug may only use lowercase letters, numbers and single hyphens") String slug,
+        @jakarta.validation.constraints.NotBlank(message="Summary is required") @jakarta.validation.constraints.Size(min=20, max=320, message="Summary must be 20–320 characters") String summary,
+        @jakarta.validation.constraints.NotBlank(message="Description is required") @jakarta.validation.constraints.Size(min=30, max=10000, message="Description must be 30–10000 characters") String description,
+        @jakarta.validation.constraints.Size(max=500) @jakarta.validation.constraints.Pattern(regexp=com.axemax.studio.web.FieldRules.OPTIONAL_URL, message="GitHub URL must be a full URL starting with https://") String githubUrl,
+        @jakarta.validation.constraints.Size(max=500) @jakarta.validation.constraints.Pattern(regexp=com.axemax.studio.web.FieldRules.OPTIONAL_URL, message="Demo URL must be a full URL starting with https://") String demoUrl,
+        @jakarta.validation.constraints.Size(max=1000) @jakarta.validation.constraints.Pattern(regexp=com.axemax.studio.web.FieldRules.OPTIONAL_URL, message="Image URL must be a full URL starting with https://") String imageUrl,
+        @jakarta.validation.constraints.NotBlank(message="Technologies are required")
+        @jakarta.validation.constraints.Pattern(regexp=com.axemax.studio.web.FieldRules.TECH_LIST, message="List 1–15 technologies separated by commas") String technologies,
+        @jakarta.validation.constraints.Pattern(regexp="DRAFT|PUBLISHED", message="Status must be DRAFT or PUBLISHED") String status,
         boolean featured
     ) {}
 }

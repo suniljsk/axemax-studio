@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import PortfolioBuilder from './PortfolioBuilder'
 import AccountAccess from './AccountAccess'
 import { apiUrl } from './api'
+import { rules } from './validation'
 import { projects as portfolioProjects, experience, links, type Project } from './portfolio'
 import { ArrowDownRight, ArrowRight, Github, Linkedin, Mail, Menu, X, ExternalLink, Code2, Layers3, Smartphone, Terminal, Sparkles, Sun, Moon, Pencil, Trash2, XCircle, FileText, Download, Briefcase } from 'lucide-react'
 
@@ -44,6 +45,18 @@ export default function App() {
   const [projectSummary, setProjectSummary] = useState('')
   const [projectTech, setProjectTech] = useState('Java, Spring Boot, React')
   const [projectDescription, setProjectDescription] = useState('')
+  const [adminErrors, setAdminErrors] = useState<Record<string, string>>({})
+  const adminRules: Record<string, () => string> = {
+    title: () => rules.projectTitle(projectTitle),
+    slug: () => rules.slug(projectSlug),
+    summary: () => rules.projectSummary(projectSummary),
+    description: () => rules.longDescription(projectDescription),
+    technologies: () => rules.technologies(projectTech),
+  }
+  const loginRules: Record<string, () => string> = { email: () => rules.email(email), password: () => rules.loginPassword(password) }
+  const adminBind = (key: string, set: Record<string, () => string>) => ({ 'aria-invalid': !!adminErrors[key] || undefined, onBlur: () => setAdminErrors(e => { const m = set[key]?.() ?? ''; const n = { ...e }; if (m) n[key] = m; else delete n[key]; return n }) })
+  const adminErr = (key: string) => adminErrors[key] ? <small className="field-error">{adminErrors[key]}</small> : null
+  const runRules = (set: Record<string, () => string>) => { const f: Record<string, string> = {}; for (const [k, r] of Object.entries(set)) { const m = r(); if (m) f[k] = m } setAdminErrors(f); return Object.keys(f).length === 0 }
 
   useEffect(() => {
     if (window.location.pathname === '/verify-email' && new URLSearchParams(window.location.search).has('token')) setAccountOpen(true)
@@ -89,8 +102,9 @@ export default function App() {
 
   async function login(e: React.FormEvent) {
     e.preventDefault(); setNotice('')
+    if (!runRules(loginRules)) { setNotice('Please fix the highlighted fields.'); return }
     try {
-      const r = await fetch(apiUrl('/api/v1/auth/login'), { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({email, password}) })
+      const r = await fetch(apiUrl('/api/v1/auth/login'), { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ email: email.trim().toLowerCase(), password }) })
       if (!r.ok) throw new Error('Login failed. Check the API and credentials.')
       const data = await r.json(); setToken(data.accessToken); setNotice('Admin session started.')
     } catch (err) { setNotice(err instanceof Error ? err.message : 'Could not log in.') }
@@ -116,11 +130,12 @@ export default function App() {
   }
   async function createProject(e: React.FormEvent) {
     e.preventDefault(); setNotice('')
+    if (!runRules(adminRules)) { setNotice('Please fix the highlighted fields.'); return }
     const slug = projectSlug || projectTitle.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
     try {
       const r = await fetch(apiUrl(editingId == null ? '/api/v1/admin/projects' : `/api/v1/admin/projects/${editingId}`), { method: editingId == null ? 'POST' : 'PUT', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({
-        title: projectTitle, slug, summary: projectSummary, description: projectDescription || projectSummary,
-        technologies: projectTech, status:'PUBLISHED', featured:false
+        title: projectTitle.trim(), slug, summary: projectSummary.trim(), description: projectDescription.trim(),
+        technologies: projectTech.trim(), status:'PUBLISHED', featured:false
       }) })
       if (!r.ok) throw new Error('Could not create project. Check required fields and API logs.')
       const saved = r.status === 204 ? null : await r.json();
@@ -195,8 +210,8 @@ export default function App() {
 
       {adminOpen && <section className="admin-panel section-wrap">
         <div className="section-heading"><div><div className="eyebrow">Private workspace</div><h2>Studio admin</h2></div><button className="icon-button" onClick={() => {setAdminOpen(false);setNotice('')}}><X/></button></div>
-        {!token ? <form className="admin-form" onSubmit={login}><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/></label><button className="button button-primary">Sign in <ArrowRight size={15}/></button></form> :
-        <form className="admin-form admin-grid" onSubmit={createProject}><label>Project title<input value={projectTitle} onChange={e=>setProjectTitle(e.target.value)} required/></label><label>Slug (optional)<input value={projectSlug} onChange={e=>setProjectSlug(e.target.value)} placeholder="auto-generated"/></label><label className="wide">Summary<input value={projectSummary} onChange={e=>setProjectSummary(e.target.value)} required/></label><label className="wide">Description<textarea value={projectDescription} onChange={e=>setProjectDescription(e.target.value)} /></label><label className="wide">Technologies (comma-separated)<input value={projectTech} onChange={e=>setProjectTech(e.target.value)} required/></label><button className="button button-primary">{editingId == null ? 'Publish project' : 'Save changes'} <ArrowRight size={15}/></button>{editingId != null && <button type="button" className="button button-quiet" onClick={resetProjectForm}>Cancel edit <XCircle size={15}/></button>}<button type="button" className="button button-quiet" onClick={()=>{setToken('');setPassword('');setEditingId(null);setNotice('Signed out.')}}>Sign out</button></form>}
+        {!token ? <form className="admin-form" onSubmit={login} noValidate><label>Email<input type="email" {...adminBind('email', loginRules)} value={email} onChange={e=>setEmail(e.target.value)} required/>{adminErr('email')}</label><label>Password<input type="password" {...adminBind('password', loginRules)} value={password} onChange={e=>setPassword(e.target.value)} required/>{adminErr('password')}</label><button className="button button-primary">Sign in <ArrowRight size={15}/></button></form> :
+        <form className="admin-form admin-grid" onSubmit={createProject} noValidate><label>Project title<input {...adminBind('title', adminRules)} value={projectTitle} onChange={e=>setProjectTitle(e.target.value)} required/>{adminErr('title')}</label><label>Slug (optional)<input {...adminBind('slug', adminRules)} value={projectSlug} onChange={e=>setProjectSlug(e.target.value)} placeholder="auto-generated"/>{adminErr('slug')}</label><label className="wide">Summary (20–320 characters)<input {...adminBind('summary', adminRules)} value={projectSummary} onChange={e=>setProjectSummary(e.target.value)} required/>{adminErr('summary')}</label><label className="wide">Description (at least 30 characters)<textarea {...adminBind('description', adminRules)} value={projectDescription} onChange={e=>setProjectDescription(e.target.value)} required/>{adminErr('description')}</label><label className="wide">Technologies (comma-separated)<input {...adminBind('technologies', adminRules)} value={projectTech} onChange={e=>setProjectTech(e.target.value)} required/>{adminErr('technologies')}</label><button className="button button-primary">{editingId == null ? 'Publish project' : 'Save changes'} <ArrowRight size={15}/></button>{editingId != null && <button type="button" className="button button-quiet" onClick={resetProjectForm}>Cancel edit <XCircle size={15}/></button>}<button type="button" className="button button-quiet" onClick={()=>{setToken('');setPassword('');setEditingId(null);setNotice('Signed out.')}}>Sign out</button></form>}
         {token && <div className="admin-projects"><div className="admin-list-heading"><div><div className="eyebrow">Content management</div><h3>Manage projects <span>{projects.length}</span></h3></div><button type="button" className="button button-quiet" onClick={resetProjectForm}>New project <ArrowRight size={14}/></button></div><div className="admin-project-list">{projects.map(project => <article className="admin-project-row" key={project.id ?? project.slug}><div className="admin-project-copy"><strong>{project.title}</strong><span>{project.technologies}</span></div><div className="admin-project-actions"><button type="button" className="icon-button" aria-label={`Edit ${project.title}`} title="Edit project" onClick={() => startEditing(project)}><Pencil size={15}/></button><button type="button" className="icon-button danger" aria-label={`Delete ${project.title}`} title="Delete project" onClick={() => deleteProject(project)}><Trash2 size={15}/></button></div></article>)}</div></div>}
         {notice && <p className="form-notice" role="status">{notice}</p>}
       </section>}

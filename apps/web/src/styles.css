@@ -347,3 +347,8 @@ section.section-wrap + section.section-wrap { border-top: 1px solid var(--line);
 .site-shell .auth-form label { font-size: 15px; color: var(--text); }
 .site-shell .auth-form input { background: var(--card-2); color: var(--text); border-color: var(--line); font-size: 16px; }
 .site-shell .auth-privacy, .site-shell .auth-footnote, .site-shell .auth-subtitle { font-size: 14px; color: var(--muted); }
+.site-shell .auth-form .field-error { display: block; margin-top: 6px; color: #d93025; font-size: 14px; font-weight: 600; }
+.site-shell[data-theme="dark"] .auth-form .field-error, .site-shell[data-theme="dark"] .admin-form .field-error { color: #ff8a80; }
+.site-shell .auth-form .auth-hint { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; font-weight: 400; }
+.site-shell .auth-form [aria-invalid="true"], .site-shell .admin-form [aria-invalid="true"] { border-color: #d93025 !important; box-shadow: 0 0 0 1px #d93025; }
+.site-shell .admin-form .field-error { display: block; color: #d93025; font-size: 14px; font-weight: 600; }
