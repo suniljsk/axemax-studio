@@ -25,8 +25,13 @@ public class ContactController {
         return new MessageResponse(saved.getId(), "Thank you. Your message has been received.");
     }
 
-    public record ContactRequest(@NotBlank @Size(max=120) String name, @Email @NotBlank @Size(max=255) String email,
-        @NotBlank @Size(max=180) String subject, @NotBlank @Size(max=5000) String message) {}
+    public record ContactRequest(
+        @NotBlank(message="Name is required") @Size(min=2, max=80, message="Name must be 2–80 characters")
+        @jakarta.validation.constraints.Pattern(regexp=com.axemax.studio.web.FieldRules.PERSON_NAME, message="Name may only contain letters, spaces, dots, apostrophes or hyphens") String name,
+        @NotBlank(message="Email is required") @Size(max=254)
+        @jakarta.validation.constraints.Pattern(regexp=com.axemax.studio.web.FieldRules.EMAIL, message="Enter a valid email, e.g. name@example.com") String email,
+        @NotBlank(message="Subject is required") @Size(min=3, max=150, message="Subject must be 3–150 characters") String subject,
+        @NotBlank(message="Message is required") @Size(min=20, max=5000, message="Message must be 20–5000 characters") String message) {}
     public record MessageResponse(Long id, String message) {}
 }
 

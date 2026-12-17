@@ -2,16 +2,21 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, CheckCircle2, Eye, EyeOff, ShieldCheck, X } from 'lucide-react'
 import './AccountAccess.css'
 import { apiUrl } from './api'
+import { confirmPassword as confirmRule, normalizePhone, rules } from './validation'
 
 type Props = {
   onClose: () => void
   onAuthenticated: (token: string, username: string) => void
+  /** Render inline on the sign-in screen instead of as a pop-up. */
+  embedded?: boolean
+  initialMode?: 'login' | 'register'
+  onModeChange?: (mode: 'login' | 'register' | 'verify') => void
 }
 
 type ApiMessage = { emailVerificationSent?: boolean; message?: string; detail?: string; title?: string; username?: string; accountVerified?: boolean; emailVerified?: boolean; phoneVerified?: boolean; accessToken?: string }
 
-export default function AccountAccess({ onClose, onAuthenticated }: Props) {
-  const [mode, setMode] = useState<'login' | 'register' | 'verify'>('login')
+export default function AccountAccess({ onClose, onAuthenticated, embedded = false, initialMode = 'login', onModeChange }: Props) {
+  const [mode, setMode] = useState<'login' | 'register' | 'verify'>(initialMode)
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
@@ -25,6 +30,29 @@ export default function AccountAccess({ onClose, onAuthenticated }: Props) {
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  useEffect(() => { onModeChange?.(mode) }, [mode])
+  useEffect(() => { setMode(initialMode); setFieldErrors({}); setError(''); setNotice('') }, [initialMode])
+
+  // Rules per mode; keys match the API's field names.
+  const ruleSet = (): Record<string, () => string> => mode === 'register' ? {
+    username: () => rules.username(username),
+    email: () => rules.email(email),
+    phoneNumber: () => rules.phone(phoneNumber),
+    password: () => rules.newPassword(password),
+    confirmPassword: () => confirmRule(password)(confirmPassword),
+    terms: () => acceptedTerms ? '' : 'Please accept the Terms of Service and Privacy Policy',
+  } : mode === 'verify' ? {
+    identifier: () => rules.identifier(username),
+    code: () => rules.otp(code),
+  } : {
+    identifier: () => rules.identifier(username),
+    password: () => rules.loginPassword(password),
+  }
+  const checkField = (key: string) => setFieldErrors(e => { const m = ruleSet()[key]?.() ?? ''; const n = { ...e }; if (m) n[key] = m; else delete n[key]; return n })
+  const bind = (key: string) => ({ 'aria-invalid': !!fieldErrors[key] || undefined, onBlur: () => checkField(key) })
+  const fe = (key: string) => fieldErrors[key] ? <small className="field-error" role="alert">{fieldErrors[key]}</small> : null
+  const switchMode = (m: 'login' | 'register') => { setMode(m); setError(''); setNotice(''); setFieldErrors({}) }
 
   useEffect(() => {
     const token = new URLSearchParams(window.location.search).get('token')
@@ -47,12 +75,11 @@ export default function AccountAccess({ onClose, onAuthenticated }: Props) {
     event.preventDefault()
     setError('')
     setNotice('')
-    if (mode === 'register' && password !== confirmPassword) {
-      setError('Passwords do not match.')
-      return
-    }
-    if (mode === 'register' && !acceptedTerms) {
-      setError('Please agree to the Terms of Service and Privacy Policy to continue.')
+    const found: Record<string, string> = {}
+    for (const [k, rule] of Object.entries(ruleSet())) { const m = rule(); if (m) found[k] = m }
+    setFieldErrors(found)
+    if (Object.keys(found).length) {
+      setError(`Please fix ${Object.keys(found).length} field${Object.keys(found).length > 1 ? 's' : ''} below.`)
       return
     }
     setBusy(true)
@@ -61,20 +88,21 @@ export default function AccountAccess({ onClose, onAuthenticated }: Props) {
       let body: Record<string, string> = {}
       if (mode === 'register') {
         url = '/api/v1/auth/user/register'
-        body = { username, email, phoneNumber, password, confirmPassword }
+        body = { username: username.trim(), email: email.trim().toLowerCase(), phoneNumber: normalizePhone(phoneNumber), password, confirmPassword }
       } else if (mode === 'verify') {
         url = '/api/v1/auth/user/verify-phone'
-        body = { identifier: username, code }
+        body = { identifier: username.trim(), code }
       } else {
         url = '/api/v1/auth/user/login'
-        body = { identifier: username, password }
+        body = { identifier: username.trim(), password }
       }
       const response = await fetch(apiUrl(url), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       })
-      const data = await response.json().catch(() => ({})) as ApiMessage
+      const data = await response.json().catch(() => ({})) as ApiMessage & { fields?: Record<string, string> }
+      if (!response.ok && data.fields) setFieldErrors(data.fields)
       if (!response.ok) throw new Error(data.message ?? data.detail ?? 'Request failed. Please try again.')
       if (mode === 'login' && data.accessToken) {
         onAuthenticated(data.accessToken, data.username ?? username)
@@ -102,9 +130,8 @@ export default function AccountAccess({ onClose, onAuthenticated }: Props) {
     }
   }
 
-  return <div className="auth-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
-    <section className="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-      <button className="auth-close" type="button" aria-label="Close account panel" onClick={onClose}><X size={18}/></button>
+  const card = <section className={embedded ? "auth-card auth-embedded" : "auth-card"} role={embedded ? undefined : "dialog"} aria-modal={embedded ? undefined : true} aria-labelledby="auth-title">
+      {!embedded && <button className="auth-close" type="button" aria-label="Close account panel" onClick={onClose}><X size={18}/></button>}
       <div className="auth-brand"><span className="auth-mark">A<span>M</span></span><span>AXEMAX <b>STUDIO</b></span></div>
       <div className="auth-eyebrow"><ShieldCheck size={14}/> YOUR ACCOUNT, YOUR WORKSPACE</div>
       <h2 id="auth-title">{mode === 'register' ? 'Create your account.' : mode === 'verify' ? 'Verify your account.' : 'Welcome back.'}</h2>
@@ -115,27 +142,27 @@ export default function AccountAccess({ onClose, onAuthenticated }: Props) {
           : 'Sign in with your username or email and password.'}</p>
 
       <div className="auth-tabs">
-        <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setError(''); setNotice('') }}>Sign in</button>
-        <button type="button" className={mode === 'register' ? 'active' : ''} onClick={() => { setMode('register'); setError(''); setNotice('') }}>Create account</button>
+        <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => switchMode('login')}>Sign in</button>
+        <button type="button" className={mode === 'register' ? 'active' : ''} onClick={() => switchMode('register')}>Create account</button>
         {mode === 'verify' && <button type="button" className="active">Verify</button>}
       </div>
 
-      <form className="auth-form" onSubmit={submit}>
+      <form className="auth-form" onSubmit={submit} noValidate>
         {mode === 'register' && <>
-          <label>Username <span className="auth-required">*</span><input value={username} onChange={e => setUsername(e.target.value)} minLength={3} maxLength={40} pattern="[A-Za-z0-9_.-]+" autoComplete="username" required placeholder="e.g. alex_dev"/></label>
-          <label>Email address <span className="auth-required">*</span><input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required placeholder="you@example.com"/></label>
-          <label>Phone number <span className="auth-required">* Required for SMS verification</span><input type="tel" value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} pattern="\+[1-9][0-9]{7,14}" required placeholder="+919876543210"/><small>Use international format including country code.</small></label>
-          <label>Password <span className="auth-required">*</span><span className="auth-password-wrap"><input type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} minLength={10} maxLength={72} autoComplete="new-password" required placeholder="At least 10 characters"/><button type="button" className="auth-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span><small>Use at least 10 characters. Never reuse a password from another site.</small></label>
-          <label>Confirm password <span className="auth-required">*</span><span className="auth-password-wrap"><input type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} minLength={10} maxLength={72} autoComplete="new-password" required placeholder="Re-enter your password" aria-invalid={confirmPassword.length > 0 && password !== confirmPassword}/><button type="button" className="auth-eye" onClick={() => setShowConfirmPassword(v => !v)} aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}>{showConfirmPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span>{confirmPassword.length > 0 && password !== confirmPassword && <small className="auth-inline-error">Passwords do not match.</small>}</label>
-          <label className="auth-consent"><input type="checkbox" checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} required/><span>I agree to the <button type="button" onClick={() => setLegalPage('terms')}>Terms of Service</button> and <button type="button" onClick={() => setLegalPage('privacy')}>Privacy Policy</button>. <span className="auth-required">*</span></span></label>
+          <label>Username <span className="auth-required">*</span><input {...bind('username')} value={username} onChange={e => setUsername(e.target.value)} minLength={3} maxLength={40} pattern="[A-Za-z0-9_.-]+" autoComplete="username" required placeholder="e.g. alex_dev"/>{fe('username') ?? <small className="auth-hint">3–30 characters, starting with a letter.</small>}</label>
+          <label>Email address <span className="auth-required">*</span><input type="email" {...bind('email')} value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required placeholder="you@example.com"/>{fe('email')}</label>
+          <label>Phone number <span className="auth-required">* Required for SMS verification</span><input type="tel" {...bind('phoneNumber')} value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} pattern="\+[1-9][0-9]{7,14}" required placeholder="+919876543210"/>{fe('phoneNumber') ?? <small className="auth-hint">Include your country code, e.g. +91 98765 43210.</small>}</label>
+          <label>Password <span className="auth-required">*</span><span className="auth-password-wrap"><input type={showPassword ? 'text' : 'password'} {...bind('password')} value={password} onChange={e => setPassword(e.target.value)} minLength={10} maxLength={72} autoComplete="new-password" required placeholder="At least 10 characters"/><button type="button" className="auth-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span>{fe('password') ?? <small className="auth-hint">10–72 characters with uppercase, lowercase, a number and a symbol. No spaces.</small>}</label>
+          <label>Confirm password <span className="auth-required">*</span><span className="auth-password-wrap"><input type={showConfirmPassword ? 'text' : 'password'} {...bind('confirmPassword')} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} minLength={10} maxLength={72} autoComplete="new-password" required placeholder="Re-enter your password"/><button type="button" className="auth-eye" onClick={() => setShowConfirmPassword(v => !v)} aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}>{showConfirmPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span>{fe('confirmPassword')}</label>
+          <label className="auth-consent"><input type="checkbox" checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} required/><span>I agree to the <button type="button" onClick={() => setLegalPage('terms')}>Terms of Service</button> and <button type="button" onClick={() => setLegalPage('privacy')}>Privacy Policy</button>. <span className="auth-required">*</span></span></label>{fe('terms')}
         </>}
         {mode === 'login' && <>
-          <label>Username or email<input value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" required placeholder="Your username or email"/></label>
-          <label>Password <span className="auth-required">*</span><span className="auth-password-wrap"><input type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" required placeholder="Your password"/><button type="button" className="auth-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span></label>
+          <label>Username or email<input {...bind('identifier')} value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" required placeholder="Your username or email"/>{fe('identifier')}</label>
+          <label>Password <span className="auth-required">*</span><span className="auth-password-wrap"><input type={showPassword ? 'text' : 'password'} {...bind('password')} value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" required placeholder="Your password"/><button type="button" className="auth-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span>{fe('password')}</label>
         </>}
         {mode === 'verify' && <>
-          <label>Username or email<input value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" required placeholder="Your registered username"/></label>
-          <label>SMS verification code<input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} required placeholder="6-digit code"/></label>
+          <label>Username or email<input {...bind('identifier')} value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" required placeholder="Your registered username"/>{fe('identifier')}</label>
+          <label>SMS verification code<input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} {...bind('code')} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} required placeholder="6-digit code"/>{fe('code')}</label>
           <p className="auth-help"><CheckCircle2 size={14}/> Open the confirmation link sent to your email. SMS codes expire after 10 minutes.</p>
         </>}
         {error && <p className="auth-message error" role="alert">{error}</p>}
@@ -150,5 +177,6 @@ export default function AccountAccess({ onClose, onAuthenticated }: Props) {
       <p className="auth-privacy">Fields marked * are required. We use your email and phone for account verification and essential account messages.</p>
       {legalPage && <div className="auth-legal-overlay" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setLegalPage(null) }}><section className="auth-legal" role="dialog" aria-modal="true" aria-labelledby="auth-legal-title"><button type="button" className="auth-close" onClick={() => setLegalPage(null)} aria-label="Close"><X size={18}/></button><h3 id="auth-legal-title">{legalPage === 'terms' ? 'Terms of Service' : 'Privacy Policy'}</h3>{legalPage === 'terms' ? <><p>Use AxeMax Studio lawfully and provide accurate registration information. Keep your password confidential and do not attempt to access another person's account or disrupt the service.</p><p>Portfolio drafts are currently stored in your browser. Creating an account does not yet sync drafts across devices. The service is provided as available and may change while in development.</p><p>Contact the AxeMax Studio team for questions about these terms.</p></> : <><p>AxeMax Studio collects your username, email address and phone number to create and verify your account and send essential account messages, including the verification and welcome emails.</p><p>Passwords are stored as secure password hashes. Verification tokens and phone codes are stored as hashes. Do not enter information you do not have permission to share.</p><p>Account data is stored in the application's database. Contact the AxeMax Studio team to request help with your account or personal data.</p></>}<button className="auth-submit" type="button" onClick={() => setLegalPage(null)}>Close</button></section></div>}
     </section>
-  </div>
+  if (embedded) return card
+  return <div className="auth-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>{card}</div>
 }

@@ -1,10 +1,12 @@
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Feather } from '@expo/vector-icons'
-import { router, useLocalSearchParams } from 'expo-router'
+import { Redirect, router, useLocalSearchParams } from 'expo-router'
+import { useAuth } from '../../src/auth'
 import { useProjects } from '../../src/api'
 import { ProjectArt, projectLabel } from '../../src/ProjectCard'
 import { useStyles, useTheme } from '../../src/theme'
 import { Button, Screen, Tag, ThemeToggle, useUi } from '../../src/ui'
+import { AccountButton } from '../../src/Overlays'
 
 export default function ProjectScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>()
@@ -14,6 +16,8 @@ export default function ProjectScreen() {
   const st = useSt()
   const index = projects.findIndex(p => p.slug === slug)
   const project = projects[index]
+  const { session } = useAuth()
+  if (!session) return <Redirect href="/sign-in" />
   const back = () => (router.canGoBack() ? router.back() : router.replace('/work'))
 
   return <Screen>
@@ -21,7 +25,7 @@ export default function ProjectScreen() {
       <Pressable onPress={back} style={st.back} accessibilityRole="button" accessibilityLabel="Back">
         <Feather name="arrow-left" size={22} color={c.text} /><Text style={st.backText}>Work</Text>
       </Pressable>
-      <ThemeToggle />
+      <View style={{ flexDirection: 'row', gap: 10 }}><ThemeToggle /><AccountButton /></View>
     </View>
     {!project ? <Text style={t.body}>This project could not be found.</Text> : <View style={[ui.card, { padding: 0, overflow: 'hidden', marginTop: 16 }]}>
       <ProjectArt index={index} height={180} label={projectLabel(project)} />

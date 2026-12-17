@@ -3,6 +3,7 @@ package com.axemax.studio.auth;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -34,6 +35,6 @@ public class AuthController {
         return new TokenResponse(jwtService.createToken(adminEmail), "Bearer", 1800);
     }
 
-    public record LoginRequest(@Email @NotBlank String email, @NotBlank String password) {}
+    public record LoginRequest(@NotBlank(message="Email is required") @Size(max=254) @Email(message="Enter a valid email") String email, @NotBlank(message="Password is required") @Size(max=72) String password) {}
     public record TokenResponse(String accessToken, String tokenType, long expiresInSeconds) {}
 }

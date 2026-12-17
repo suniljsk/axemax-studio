@@ -8,7 +8,7 @@ type Ctx = { projects: Project[]; status: Status; refresh: () => Promise<void> }
 
 const ProjectsContext = createContext<Ctx>({ projects: sampleProjects, status: 'loading', refresh: async () => {} })
 
-async function fetchWithTimeout(url: string, init: RequestInit = {}, ms = 6000) {
+export async function fetchWithTimeout(url: string, init: RequestInit = {}, ms = 6000) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), ms)
   try { return await fetch(url, { ...init, signal: controller.signal }) } finally { clearTimeout(timer) }

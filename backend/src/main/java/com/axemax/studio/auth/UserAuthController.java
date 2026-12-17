@@ -1,7 +1,7 @@
 package com.axemax.studio.auth;
 
+import com.axemax.studio.web.FieldRules;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -35,14 +35,18 @@ public class UserAuthController {
     }
 
     public record RegisterRequest(
-        @NotBlank @Size(min=3, max=40) @Pattern(regexp="[A-Za-z0-9_.-]+", message="Use letters, numbers, dot, underscore or hyphen for username")
+        @NotBlank(message="Username is required")
+        @Pattern(regexp=FieldRules.USERNAME, message="Username must be 3–30 characters, start with a letter, and use letters, numbers, dot, underscore or hyphen")
         String username,
-        @NotBlank @Email @Size(max=255) String email,
-        @NotBlank @Pattern(regexp="^\\+[1-9][0-9]{7,14}$", message="Use phone number in international format, e.g. +919876543210")
+        @NotBlank(message="Email is required") @Size(max=254) @Pattern(regexp=FieldRules.EMAIL, message="Enter a valid email, e.g. name@example.com") String email,
+        @NotBlank(message="Phone number is required") @Pattern(regexp=FieldRules.PHONE, message="Use international format with country code, e.g. +919876543210")
         String phoneNumber,
-        @NotBlank @Size(min=10, max=72, message="Password must contain 10 to 72 characters") String password,
-        @NotBlank @Size(min=10, max=72, message="Confirm password must contain 10 to 72 characters") String confirmPassword) {}
+        @NotBlank(message="Password is required")
+        @Pattern(regexp=FieldRules.PASSWORD, message="Password must be 10–72 characters with uppercase, lowercase, a number and a symbol, and no spaces") String password,
+        @NotBlank(message="Please confirm your password") @Size(max=72) String confirmPassword) {}
 
-    public record LoginRequest(@NotBlank String identifier, @NotBlank String password) {}
-    public record PhoneVerificationRequest(@NotBlank String identifier, @NotBlank @Pattern(regexp="[0-9]{6}") String code) {}
+    public record LoginRequest(@NotBlank(message="Username or email is required") @Size(min=3, max=254) String identifier,
+                               @NotBlank(message="Password is required") @Size(max=72) String password) {}
+    public record PhoneVerificationRequest(@NotBlank(message="Username or email is required") @Size(min=3, max=254) String identifier,
+                                           @NotBlank(message="Verification code is required") @Pattern(regexp=FieldRules.OTP, message="Enter the 6-digit code") String code) {}
 }
