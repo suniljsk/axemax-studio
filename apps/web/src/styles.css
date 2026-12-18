@@ -332,5 +332,5 @@ section.section-wrap { padding: 96px 0 24px; }
 .site-shell .auth-consent button { color: var(--accent); font-weight: 600; }
 .site-shell .phone-label .auth-required { margin-left: 4px; }
 .site-shell .auth-card { color-scheme: light; }
-.site-shell .auth-error { padding: 12px 14px; border-radius: 12px; background: #fdecea; border: 1px solid #f5c2c0; color: #a1141a; font-size: 15px; font-weight: 600; }
-.site-shell .auth-notice { padding: 12px 14px; border-radius: 12px; background: #e6f4ea; color: #05582f; font-size: 15px; font-weight: 600; }
+.site-shell .auth-message.error { padding: 12px 14px; border-radius: 12px; background: #fdecea; border: 1px solid #f5c2c0; color: #a1141a; font-size: 15px; font-weight: 600; }
+.site-shell .auth-message.success { padding: 12px 14px; border-radius: 12px; background: #e6f4ea; color: #05582f; font-size: 15px; font-weight: 600; }
