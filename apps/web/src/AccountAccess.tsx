@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, CheckCircle2, Eye, EyeOff, ShieldCheck, X } from 'lucide-react'
 import './AccountAccess.css'
 import { apiUrl } from './api'
-import { confirmPassword as confirmRule, normalizePhone, rules } from './validation'
+import { COUNTRIES, DEFAULT_COUNTRY, confirmPassword as confirmRule, countryFor, formatLocal, localPhoneRule, rules, toE164 } from './validation'
 
 type Props = {
   onClose: () => void
@@ -20,6 +20,8 @@ export default function AccountAccess({ onClose, onAuthenticated, embedded = fal
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
+  const [countryCode, setCountryCode] = useState(DEFAULT_COUNTRY.code)
+  const country = countryFor(countryCode)
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -38,7 +40,7 @@ export default function AccountAccess({ onClose, onAuthenticated, embedded = fal
   const ruleSet = (): Record<string, () => string> => mode === 'register' ? {
     username: () => rules.username(username),
     email: () => rules.email(email),
-    phoneNumber: () => rules.phone(phoneNumber),
+    phoneNumber: () => localPhoneRule(country)(phoneNumber),
     password: () => rules.newPassword(password),
     confirmPassword: () => confirmRule(password)(confirmPassword),
     terms: () => acceptedTerms ? '' : 'Please accept the Terms of Service and Privacy Policy',
@@ -88,7 +90,7 @@ export default function AccountAccess({ onClose, onAuthenticated, embedded = fal
       let body: Record<string, string> = {}
       if (mode === 'register') {
         url = '/api/v1/auth/user/register'
-        body = { username: username.trim(), email: email.trim().toLowerCase(), phoneNumber: normalizePhone(phoneNumber), password, confirmPassword }
+        body = { username: username.trim(), email: email.trim().toLowerCase(), phoneNumber: toE164(countryCode, phoneNumber), password, confirmPassword }
       } else if (mode === 'verify') {
         url = '/api/v1/auth/user/verify-phone'
         body = { identifier: username.trim(), code }
@@ -151,7 +153,18 @@ export default function AccountAccess({ onClose, onAuthenticated, embedded = fal
         {mode === 'register' && <>
           <label>Username <span className="auth-required">*</span><input {...bind('username')} value={username} onChange={e => setUsername(e.target.value)} minLength={3} maxLength={40} pattern="[A-Za-z0-9_.-]+" autoComplete="username" required placeholder="e.g. alex_dev"/>{fe('username') ?? <small className="auth-hint">3–30 characters, starting with a letter.</small>}</label>
           <label>Email address <span className="auth-required">*</span><input type="email" {...bind('email')} value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required placeholder="you@example.com"/>{fe('email')}</label>
-          <label>Phone number <span className="auth-required">* Required for SMS verification</span><input type="tel" {...bind('phoneNumber')} value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} pattern="\+[1-9][0-9]{7,14}" required placeholder="+919876543210"/>{fe('phoneNumber') ?? <small className="auth-hint">Include your country code, e.g. +91 98765 43210.</small>}</label>
+          <div className="phone-field">
+            <span className="phone-label" id="phone-label">Phone number <span className="auth-required">* For SMS verification</span></span>
+            <div className="phone-row" role="group" aria-labelledby="phone-label">
+              <select aria-label="Country code" value={countryCode} onChange={e => { const c = countryFor(e.target.value); setCountryCode(c.code); setPhoneNumber(n => formatLocal(n, c)); setFieldErrors(f => { const n = { ...f }; delete n.phoneNumber; return n }) }}>
+                {COUNTRIES.map(c => <option key={c.code} value={c.code}>{c.code} {c.name}</option>)}
+              </select>
+              <input type="tel" inputMode="numeric" autoComplete="tel-national" aria-label={`Phone number without ${countryCode}`} {...bind('phoneNumber')}
+                value={phoneNumber} onChange={e => { const v = formatLocal(e.target.value, country); setPhoneNumber(v); if (fieldErrors.phoneNumber) setFieldErrors(f => { const n = { ...f }; const m = localPhoneRule(country)(v); if (m) n.phoneNumber = m; else delete n.phoneNumber; return n }) }}
+                placeholder={country.example} maxLength={country.max + country.groups.length} required/>
+            </div>
+            {fe('phoneNumber') ?? <small className="auth-hint">{country.name}: {country.min === country.max ? country.min : `${country.min}–${country.max}`} digits{countryCode === '+91' ? ', starting with 6–9' : ''}. Saved as {countryCode} {phoneNumber || country.example}.</small>}
+          </div>
           <label>Password <span className="auth-required">*</span><span className="auth-password-wrap"><input type={showPassword ? 'text' : 'password'} {...bind('password')} value={password} onChange={e => setPassword(e.target.value)} minLength={10} maxLength={72} autoComplete="new-password" required placeholder="At least 10 characters"/><button type="button" className="auth-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span>{fe('password') ?? <small className="auth-hint">10–72 characters with uppercase, lowercase, a number and a symbol. No spaces.</small>}</label>
           <label>Confirm password <span className="auth-required">*</span><span className="auth-password-wrap"><input type={showConfirmPassword ? 'text' : 'password'} {...bind('confirmPassword')} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} minLength={10} maxLength={72} autoComplete="new-password" required placeholder="Re-enter your password"/><button type="button" className="auth-eye" onClick={() => setShowConfirmPassword(v => !v)} aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}>{showConfirmPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span>{fe('confirmPassword')}</label>
           <label className="auth-consent"><input type="checkbox" checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} required/><span>I agree to the <button type="button" onClick={() => setLegalPage('terms')}>Terms of Service</button> and <button type="button" onClick={() => setLegalPage('privacy')}>Privacy Policy</button>. <span className="auth-required">*</span></span></label>{fe('terms')}

@@ -47,6 +47,12 @@ class PortfolioRequestValidationTest {
         assertTrue(invalid(with("Sunil Kumar", "sunil@example.com", "+919876543210", "https://www.linkedin.com/in/sunil", "Java, React", "Jan 2022 – Present")).contains("skills"));
     }
 
+    @Test void indianNumbersNeedTenDigitsStartingSixToNine() {
+        assertTrue(invalid(with("Sunil Kumar", "a@b.co", "+915876543210", "https://www.linkedin.com/in/sunil", "A, B, C", "Jan 2022 – Present")).contains("phone"));
+        assertTrue(invalid(with("Sunil Kumar", "a@b.co", "+9198765432", "https://www.linkedin.com/in/sunil", "A, B, C", "Jan 2022 – Present")).contains("phone"));
+        assertFalse(invalid(with("Sunil Kumar", "a@b.co", "+14155550132", "https://www.linkedin.com/in/sunil", "A, B, C", "Jan 2022 – Present")).contains("phone"));
+    }
+
     @Test void datesMustUseFormatAndOrder() {
         assertTrue(invalid(with("Sunil Kumar", "a@b.co", "+919876543210", "https://www.linkedin.com/in/sunil", "A, B, C", "2022 - now")).contains("experience[0].dates"));
         assertTrue(invalid(with("Sunil Kumar", "a@b.co", "+919876543210", "https://www.linkedin.com/in/sunil", "A, B, C", "Mar 2023 – Jan 2022")).contains("experience[0].dateRangeValid"));

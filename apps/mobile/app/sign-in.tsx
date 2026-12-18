@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { Feather } from '@expo/vector-icons'
 import { Redirect } from 'expo-router'
 import { ApiFailure, useAuth } from '../src/auth'
 import { useStyles, useTheme } from '../src/theme'
 import { Brand, Button, Screen, useUi } from '../src/ui'
-import { confirmPassword as confirmRule, rules } from '../src/validation'
+import { COUNTRIES, DEFAULT_COUNTRY, confirmPassword as confirmRule, countryFor, formatLocal, localPhoneRule, rules, toE164 } from '../src/validation'
 
 type Mode = 'login' | 'register'
 type Field = 'identifier' | 'password' | 'username' | 'email' | 'phoneNumber' | 'newPassword' | 'confirmPassword'
@@ -21,15 +21,18 @@ export default function SignInScreen() {
   const [busy, setBusy] = useState(false)
   const [banner, setBanner] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
   const [show, setShow] = useState(false)
+  const [countryCode, setCountryCode] = useState(DEFAULT_COUNTRY.code)
+  const [picker, setPicker] = useState(false)
+  const country = countryFor(countryCode)
 
   if (session) return <Redirect href="/" />
 
   const ruleFor: Record<Field, (x: string) => string> = {
     identifier: rules.identifier, password: rules.loginPassword, username: rules.username, email: rules.email,
-    phoneNumber: rules.phone, newPassword: rules.newPassword, confirmPassword: confirmRule(v.newPassword),
+    phoneNumber: localPhoneRule(country), newPassword: rules.newPassword, confirmPassword: confirmRule(v.newPassword),
   }
   const fields: Field[] = mode === 'login' ? ['identifier', 'password'] : ['username', 'email', 'phoneNumber', 'newPassword', 'confirmPassword']
-  const set = (k: Field) => (x: string) => { setV(o => ({ ...o, [k]: x })); if (errors[k]) setErrors(e => ({ ...e, [k]: ruleFor[k](x) || undefined })) }
+  const set = (k: Field) => (raw: string) => { const x = k === 'phoneNumber' ? formatLocal(raw, country) : raw; setV(o => ({ ...o, [k]: x })); if (errors[k]) setErrors(e => ({ ...e, [k]: ruleFor[k](x) || undefined })) }
   const blur = (k: Field) => setErrors(e => ({ ...e, [k]: ruleFor[k](v[k]) || undefined }))
   const switchMode = (m: Mode) => { setMode(m); setErrors({}); setBanner(null) }
 
@@ -43,7 +46,7 @@ export default function SignInScreen() {
     try {
       if (mode === 'login') await signIn(v.identifier, v.password)
       else {
-        const r = await register({ username: v.username, email: v.email, phoneNumber: v.phoneNumber, password: v.newPassword, confirmPassword: v.confirmPassword })
+        const r = await register({ username: v.username, email: v.email, phoneNumber: toE164(countryCode, v.phoneNumber), password: v.newPassword, confirmPassword: v.confirmPassword })
         setMode('login')
         setV(o => ({ ...o, identifier: o.username, password: '', newPassword: '', confirmPassword: '' }))
         setBanner({ kind: 'ok', text: r.message })
@@ -90,7 +93,18 @@ export default function SignInScreen() {
         </> : <>
           {input('username', 'Username', 'e.g. sunil_k', { hint: '3–30 characters, starting with a letter.', auto: 'username' })}
           {input('email', 'Email address', 'you@example.com', { kb: 'email-address', auto: 'email' })}
-          {input('phoneNumber', 'Phone number', '+91 98765 43210', { kb: 'phone-pad', hint: 'Include your country code.', auto: 'tel' })}
+          <View style={{ marginBottom: 14 }}>
+            <Text style={st.label}>Phone number</Text>
+            <View style={st.phoneRow}>
+              <Pressable onPress={() => setPicker(true)} style={st.codeBtn} accessibilityRole="button" accessibilityLabel={`Country code ${country.code} ${country.name}. Change`}>
+                <Text style={st.codeText}>{country.code}</Text><Feather name="chevron-down" size={16} color={c.muted} />
+              </Pressable>
+              <TextInput value={v.phoneNumber} onChangeText={set('phoneNumber')} onBlur={() => blur('phoneNumber')} placeholder={country.example} placeholderTextColor={c.subtle}
+                keyboardType="number-pad" autoComplete="tel" textContentType="telephoneNumber" maxLength={country.max + country.groups.length} accessibilityLabel={`Phone number without ${country.code}`}
+                style={[st.input, { flex: 1, letterSpacing: 0.5 }, errors.phoneNumber && st.inputError]} />
+            </View>
+            {errors.phoneNumber ? <Text style={st.error}>{errors.phoneNumber}</Text> : <Text style={st.hint}>{country.name}: {country.min === country.max ? country.min : `${country.min}–${country.max}`} digits{country.code === '+91' ? ', starting with 6–9' : ''}.</Text>}
+          </View>
           {input('newPassword', 'Password', 'At least 10 characters', { secure: true, hint: 'Uppercase, lowercase, a number and a symbol. No spaces.', auto: 'new-password' })}
           {input('confirmPassword', 'Confirm password', 'Re-enter your password', { secure: true, auto: 'new-password' })}
         </>}
@@ -101,6 +115,20 @@ export default function SignInScreen() {
         </Pressable>
       </View>
     </Screen>
+    <Modal visible={picker} transparent animationType="fade" onRequestClose={() => setPicker(false)}>
+      <Pressable style={st.scrim} onPress={() => setPicker(false)}>
+        <Pressable style={[ui.card, st.sheet]} onPress={() => {}}>
+          <Text style={[t.h3, { marginBottom: 8 }]}>Country code</Text>
+          <ScrollView style={{ maxHeight: 360 }}>
+            {COUNTRIES.map(k => <Pressable key={k.code} onPress={() => { setCountryCode(k.code); setV(o => ({ ...o, phoneNumber: formatLocal(o.phoneNumber, k) })); setErrors(e => ({ ...e, phoneNumber: undefined })); setPicker(false) }}
+              style={[st.option, k.code === countryCode && { backgroundColor: c.accentSoft }]} accessibilityRole="button" accessibilityState={{ selected: k.code === countryCode }}>
+              <Text style={st.optCode}>{k.code}</Text><Text style={[t.body, { flex: 1, color: c.text, fontSize: 16 }]}>{k.name}</Text>
+              {k.code === countryCode ? <Feather name="check" size={18} color={c.accent} /> : null}
+            </Pressable>)}
+          </ScrollView>
+        </Pressable>
+      </Pressable>
+    </Modal>
   </KeyboardAvoidingView>
 }
 
@@ -117,6 +145,13 @@ const useSt = () => useStyles(c => StyleSheet.create({
   error: { color: '#e0565b', fontSize: 14, fontWeight: '600', marginTop: 5 },
   hint: { color: c.muted, fontSize: 13, marginTop: 5 },
   banner: { borderRadius: 8, padding: 12, marginBottom: 14 },
+  phoneRow: { flexDirection: 'row', gap: 8 },
+  codeBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 50, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: c.border, backgroundColor: c.card2 },
+  codeText: { fontSize: 17, fontWeight: '700', color: c.text },
+  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 },
+  sheet: { width: '100%', maxWidth: 420, alignSelf: 'center' },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 50, paddingHorizontal: 12, borderRadius: 8 },
+  optCode: { width: 52, fontSize: 16, fontWeight: '700', color: c.accent },
   bannerOk: { backgroundColor: '#e6f4ea' },
   bannerErr: { backgroundColor: '#fdecea' },
   bannerText: { fontSize: 15, fontWeight: '600' },

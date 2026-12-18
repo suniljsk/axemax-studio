@@ -241,7 +241,7 @@ section.section-wrap { padding: 96px 0 24px; }
 .site-shell .auth-tabs button.active { background: var(--accent-soft); color: var(--accent); }
 .site-shell .auth-submit { background: var(--accent); color: var(--on-accent); border-radius: var(--pill); font-size: 16px; }
 .site-shell .auth-form label { font-size: 15px; color: var(--text); }
-.site-shell .auth-form input { background: var(--card-2); color: var(--text); border-color: var(--line); font-size: 16px; }
+.site-shell .auth-form input:not([type=checkbox]) { background: var(--card-2); color: var(--text); border-color: var(--line); font-size: 16px; }
 .site-shell .auth-privacy, .site-shell .auth-footnote, .site-shell .auth-subtitle { font-size: 14px; color: var(--muted); }
 .site-shell .auth-form .field-error { display: block; margin-top: 6px; color: #d93025; font-size: 14px; font-weight: 600; }
 .site-shell[data-theme="dark"] .auth-form .field-error, .site-shell[data-theme="dark"] .admin-form .field-error { color: #ff8a80; }
@@ -290,7 +290,7 @@ section.section-wrap { padding: 96px 0 24px; }
 .site-shell .auth-card { background: var(--panel); color: #070a12; border: 1px solid var(--line); }
 .site-shell .auth-card h2 { color: #070a12; font-family: var(--display); letter-spacing: -.02em; }
 .site-shell .auth-submit { background: var(--accent); color: #fff; min-height: 54px; }
-.site-shell .auth-form input { background: #fff; color: #070a12; border: 1.5px solid #c9cfdc; border-radius: 14px; min-height: 52px; }
+.site-shell .auth-form input:not([type=checkbox]) { background: #fff; color: #070a12; border: 1.5px solid #c9cfdc; border-radius: 14px; min-height: 52px; }
 .site-shell .auth-form label { color: #070a12; }
 .site-shell .auth-tabs { background: #dde2ee; border-radius: var(--pill); }
 .site-shell .auth-tabs button { border-radius: var(--pill); color: #3a4256; }
@@ -311,3 +311,26 @@ section.section-wrap { padding: 96px 0 24px; }
 .float-avatar { position: relative; overflow: hidden; }
 .float-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 600px) { .now-photo { height: 280px; } }
+
+/* Sign-up phone: separate country code + number */
+.site-shell .phone-field { display: grid; gap: 8px; }
+.site-shell .phone-label { font-size: 15px; font-weight: 600; color: #070a12; }
+.site-shell .phone-row { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 8px; }
+.site-shell .phone-row select { min-height: 52px; padding: 0 34px 0 14px; border-radius: 14px; border: 1.5px solid #c9cfdc; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234a5368' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; color: #070a12; font: 600 16px var(--font); appearance: none; -webkit-appearance: none; text-overflow: ellipsis; }
+.site-shell .phone-row input { min-height: 52px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.site-shell .phone-row select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.site-shell .phone-row [aria-invalid="true"] { border-color: #d93025 !important; }
+@media (max-width: 380px) { .site-shell .phone-row { grid-template-columns: minmax(0, 118px) minmax(0, 1fr); } }
+
+/* Sign-up form alignment: label text and its * on one line, field below; checkbox beside its text */
+.site-shell .auth-form label:not(.auth-consent) { display: block; }
+.site-shell .auth-form label:not(.auth-consent) > input, .site-shell .auth-form .auth-password-wrap { display: block; width: 100%; margin-top: 8px; }
+.site-shell .auth-form .auth-required { margin-left: 4px; font-size: 14px; color: #c62828; }
+.site-shell .auth-form label > .field-error, .site-shell .auth-form label > .auth-hint { margin-top: 6px; }
+.site-shell .auth-consent { display: flex !important; align-items: flex-start; gap: 12px !important; font-size: 15px !important; line-height: 1.5; color: #070a12; }
+.site-shell .auth-consent > input[type=checkbox] { flex: 0 0 20px; width: 20px; height: 20px; min-height: 0; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
+.site-shell .auth-consent button { color: var(--accent); font-weight: 600; }
+.site-shell .phone-label .auth-required { margin-left: 4px; }
+.site-shell .auth-card { color-scheme: light; }
+.site-shell .auth-error { padding: 12px 14px; border-radius: 12px; background: #fdecea; border: 1px solid #f5c2c0; color: #a1141a; font-size: 15px; font-weight: 600; }
+.site-shell .auth-notice { padding: 12px 14px; border-radius: 12px; background: #e6f4ea; color: #05582f; font-size: 15px; font-weight: 600; }

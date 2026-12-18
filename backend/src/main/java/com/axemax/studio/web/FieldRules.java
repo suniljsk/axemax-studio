@@ -7,7 +7,8 @@ public final class FieldRules {
     public static final String HAS_LETTER = "(?s).*\\p{L}.*";
     public static final String LOCATION = "^\\p{L}[\\p{L} .,'-]{1,99}$";
     public static final String EMAIL = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$";
-    public static final String PHONE = "^\\+[1-9]\\d{7,14}$";
+    /** E.164; Indian (+91) numbers must be 10 digits starting with 6–9. */
+    public static final String PHONE = "^(?:\\+91[6-9]\\d{9}|\\+(?!91)[1-9]\\d{7,14})$";
     public static final String URL = "^https?://([A-Za-z0-9-]+\\.)+[A-Za-z]{2,}(:\\d{1,5})?(/\\S*)?$";
     public static final String OPTIONAL_URL = "^$|" + URL;
     public static final String LINKEDIN = "^https://(www\\.)?linkedin\\.com/in/[A-Za-z0-9_-]{3,100}/?$";
