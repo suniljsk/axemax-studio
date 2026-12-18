@@ -75,7 +75,7 @@ export default function SignInScreen() {
     <Screen>
       <Brand />
       <View style={{ paddingTop: 26, paddingBottom: 18 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><View style={st.dot} /><Text style={t.kicker}>AxeMax Studio</Text></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><View style={st.dot} /><Text style={t.kicker}>Portfolios, carefully made</Text></View>
         <Text style={[t.h1, { fontSize: 34, lineHeight: 39, marginTop: 10 }]}>Your portfolio, <Text style={{ color: c.accent }}>built to get hired.</Text></Text>
         <Text style={[t.body, { marginTop: 10 }]}>Sign in to see the work and build your own.</Text>
       </View>
@@ -111,7 +111,7 @@ export default function SignInScreen() {
         <Button label={busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'} icon={mode === 'login' ? 'log-in' : 'user-plus'} onPress={busy ? undefined : submit} style={{ marginTop: 4, opacity: busy ? 0.7 : 1 }} />
         {busy ? <Text style={[st.hint, { textAlign: 'center', marginTop: 10 }]}>The server may take up to a minute to wake up.</Text> : null}
         <Pressable onPress={() => switchMode(mode === 'login' ? 'register' : 'login')} style={{ marginTop: 16, alignItems: 'center' }}>
-          <Text style={t.small}>{mode === 'login' ? 'New to AxeMax Studio? ' : 'Already have an account? '}<Text style={{ color: c.accent, fontWeight: '700' }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</Text></Text>
+          <Text style={t.small}>{mode === 'login' ? 'New to Foliocraft? ' : 'Already have an account? '}<Text style={{ color: c.accent, fontWeight: '700' }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</Text></Text>
         </Pressable>
       </View>
     </Screen>

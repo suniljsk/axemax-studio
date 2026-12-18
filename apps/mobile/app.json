@@ -1,18 +1,33 @@
 {
   "expo": {
-    "name": "AxeMax Studio",
+    "name": "Foliocraft",
     "slug": "axemax-studio",
     "scheme": "axemaxstudio",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "android": {
-      "package": "com.axemax.studio"
+      "package": "com.axemax.studio",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#070A12"
+      }
     },
     "plugins": [
       "expo-router",
       "expo-asset",
       "expo-font"
-    ]
+    ],
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "Foliocraft",
+      "shortName": "Foliocraft",
+      "themeColor": "#070A12",
+      "backgroundColor": "#070A12"
+    }
   }
 }

@@ -53,7 +53,7 @@ export default function HomeScreen() {
     {featured ? <ProjectCard project={featured} index={projects.indexOf(featured)} /> : null}
     <Button label={`See all ${projects.length} projects`} icon="grid" variant="ghost" onPress={() => router.navigate('/work')} />
 
-    <Text style={st.footer}>© {new Date().getFullYear()} Sunil Kumar · AxeMax Studio</Text>
+    <Text style={st.footer}>© {new Date().getFullYear()} Sunil Kumar · Foliocraft</Text>
   </Screen>
 }
 
