@@ -4,7 +4,7 @@ import AccountAccess from './AccountAccess'
 import { apiUrl } from './api'
 import { rules } from './validation'
 import { projects as portfolioProjects, experience, links, type Project } from './portfolio'
-import { ArrowDownRight, ArrowRight, Github, Linkedin, Mail, Menu, X, ExternalLink, Code2, Layers3, Smartphone, Terminal, Sparkles, Sun, Moon, Pencil, Trash2, XCircle, FileText, Download, Briefcase, LogIn, LogOut, UserPlus, CheckCircle2, AlertCircle, UserCircle2 } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, Github, Linkedin, Mail, Menu, X, ExternalLink, Code2, Layers3, Smartphone, Terminal, Sparkles, Sun, Moon, Pencil, Trash2, XCircle, FileText, Download, Briefcase, ArrowUpRight, LogIn, LogOut, UserPlus, CheckCircle2, AlertCircle, UserCircle2 } from 'lucide-react'
 
 const samples = portfolioProjects
 const skills = [
@@ -191,15 +191,14 @@ export default function App() {
     </header>
     {scrim}
     <main className="gate section-wrap">
-      <section className="gate-copy">
-        <div className="eyebrow"><span className="live-dot"/>AxeMax Studio</div>
-        <h1>Build a portfolio that <span>opens doors.</span></h1>
-        <p className="hero-text">Sign in to create your developer portfolio, save it to your account, and pick up where you left off on any device.</p>
-        <ul className="gate-points">
-          <li><CheckCircle2 size={18}/> Guided sections for profile, experience and projects</li>
-          <li><CheckCircle2 size={18}/> Saved to your account, ready on any device</li>
-          <li><CheckCircle2 size={18}/> Live preview and PDF export</li>
-        </ul>
+      <section className="gate-copy rise">
+        <p className="status-pill"><span className="pulse-dot"/>AxeMax Studio</p>
+        <h1>Your portfolio, <span>built to get hired.</span></h1>
+        <p className="hero-text">Sign in to edit your portfolio, save it to your account and export a polished PDF.</p>
+        <div className="float-card" aria-hidden="true">
+          <div className="float-head"><span className="float-avatar">SK</span><span><b>Sunil Kumar</b><small>Full-stack engineer · Chennai</small></span></div>
+          <div className="float-tags"><span>Spring Boot</span><span>React</span><span className="ok">Saved ✓</span></div>
+        </div>
       </section>
       <AccountAccess embedded initialMode={gateMode} onModeChange={m => { if (m !== 'verify') setGateMode(m) }} onClose={() => {}} onAuthenticated={handleUserAuthenticated} />
     </main>
@@ -247,35 +246,30 @@ export default function App() {
       </section>
     </main> : <main>
       <section className="hero section-wrap" id="home">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="live-dot"/>Java backend · Full-stack development</div>
-          <h1>Building digital<br/><span>things that matter.</span></h1>
-          <p className="hero-text">Hey, I’m Sunil Kumar — a software developer focused on Java, Spring Boot, React, and reliable APIs. I enjoy turning complex problems into clear, useful digital experiences.</p>
-          <div className="hero-actions"><a className="button button-primary" href="#work">Explore my work <ArrowRight size={16}/></a><a className="button button-quiet" href="#contact">Let’s connect <ArrowDownRight size={17}/></a></div>
-          <div className="hero-meta"><span><i/> Java & Spring Boot</span><span><i/> React & TypeScript</span><span><i/> API-first systems</span></div>
+        <div className="hero-copy rise">
+          <p className="status-pill"><span className="pulse-dot"/>Open to senior full-stack roles</p>
+          <h1>I build Java systems <span>that don’t flinch.</span></h1>
+          <p className="hero-text">Full-stack engineer with 5+ years shipping Spring Boot services and React front ends for banking, insurance and airline teams.</p>
+          <div className="hero-actions">
+            <a className="button button-primary" href="#work">See my work <ArrowRight size={18}/></a>
+            <a className="button button-quiet" href={links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17}/> Connect on LinkedIn</a>
+          </div>
         </div>
-        <div className="hero-visual" aria-label="Sunil Kumar profile">
-          <article className="profile-card">
-            <div className="profile-cover"/>
-            <div className="profile-body">
-              <div className="profile-avatar">SK</div>
-              <h3>Sunil Kumar</h3>
-              <p className="profile-headline">Full-stack developer · Java · Spring Boot · React</p>
-              <p className="profile-meta">NTT DATA · Incedo · Cloud Halo · TCS</p>
-              <div className="profile-stats"><div><b>5+</b><span>Years</span></div><div><b>3</b><span>Domains</span></div><div><b>{projects.length}</b><span>Projects</span></div></div>
-              <div className="profile-actions"><a className="button button-primary" href={links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16}/> Connect</a><a className="button button-quiet" href="#contact"><Mail size={16}/> Message</a></div>
-            </div>
-          </article>
-        </div>
+        <aside className="now-card rise" aria-label="Snapshot">
+          <div className="now-head"><span>~/sunil/now.yml</span><span className="now-live">● live</span></div>
+          <dl className="now-list">
+            <div><dt>role:</dt><dd>Senior Software Engineer</dd></div>
+            <div><dt>based:</dt><dd>Chennai, India</dd></div>
+            <div><dt>core:</dt><dd>Java 17 · Spring Boot · React</dd></div>
+            <div><dt>ships:</dt><dd>Kafka · Camunda · AWS</dd></div>
+          </dl>
+          <div className="now-stats"><div><b>5+</b><span>years</span></div><div><b>3</b><span>domains</span></div><div><b>{experience.length}</b><span>companies</span></div></div>
+        </aside>
       </section>
 
-      <section className="platform-section section-wrap" id="platform">
-        <div className="section-heading"><div><div className="eyebrow">How I can help</div><h2>Thoughtful code.<br/><span>Useful outcomes.</span></h2></div><p>From backend services to polished interfaces, I build with clarity, performance, and purpose.</p></div>
-        <div className="platform-grid">
-          <article className="platform-card"><span className="platform-number">01</span><span className="platform-icon"><FileText size={20}/></span><h3>Backend engineering</h3><p>Design maintainable Java services, REST APIs, authentication flows, and data access with Spring Boot and PostgreSQL.</p><span className="platform-tag">JAVA · SPRING BOOT</span></article>
-          <article className="platform-card"><span className="platform-number">02</span><span className="platform-icon"><Layers3 size={20}/></span><h3>Full-stack interfaces</h3><p>Build responsive, accessible interfaces with React and TypeScript, connected to reliable backend APIs.</p><span className="platform-tag">REACT · TYPESCRIPT</span></article>
-          <article className="platform-card"><span className="platform-number">03</span><span className="platform-icon"><Download size={20}/></span><h3>Quality that ships</h3><p>Use automated tests, version control, CI/CD, and practical observability to keep delivery predictable.</p><span className="platform-tag">TEST · SHIP · IMPROVE</span></article>
-        </div>
+      <section className="logo-strip section-wrap" aria-label="Companies">
+        {experience.map(e => <span key={e.company}>{e.company.replace(' Technology Services', '').replace('Tata Consultancy Services', 'TCS')}</span>)}
+        <span className="strip-accent">BFSI · Insurance · Airline</span>
       </section>
 
       {adminOpen && <section className="admin-panel section-wrap">
@@ -287,28 +281,42 @@ export default function App() {
       </section>}
 
       <section className="work-section section-wrap" id="work">
-        <div className="section-heading"><div><div className="eyebrow">Selected work</div><h2>Work with <span>purpose.</span></h2></div><p>Enterprise client work and personal builds.</p></div>
-        <div className="project-toolbar"><span className="project-count">{String(visible.length).padStart(2,'0')} PROJECTS</span><div className="filters">{categories.slice(0,8).map(c=><button key={c} onClick={()=>setFilter(c)} className={filter===c?'filter active':'filter'}>{c}</button>)}</div></div>
-        <div className="project-grid">{visible.map((p,i)=><article className="project-card" key={p.id ?? p.slug}>
-          <div className={`project-art art-${i%4}`}><div className="art-topline"><span>{String(i+1).padStart(2,'0')}</span><span className="art-badge">{p.kind==='personal'?'Personal project':p.featured?'Featured · Client':'Client project'}</span></div>
-            <span className="art-icon">{[<Briefcase size={34}/>,<Layers3 size={34}/>,<Sparkles size={34}/>,<Code2 size={34}/>][i%4]}</span>
-            <span className="project-arrow"><ArrowUpRightIcon/></span>
-          </div>
-          <div className="project-content"><div className="project-number">{p.company ?? 'Portfolio'}</div><h3>{p.title}</h3><p>{p.summary}</p><div className="tag-list">{p.technologies.split(',').map(t=><span key={t}>{t.trim()}</span>)}</div><div className="project-links">{p.githubUrl&&<a href={p.githubUrl} target="_blank" rel="noreferrer"><Github size={15}/> Source <ExternalLink size={12}/></a>}{p.demoUrl&&<a href={p.demoUrl} target="_blank" rel="noreferrer">Live app <ExternalLink size={12}/></a>}{!p.githubUrl&&!p.demoUrl&&<span className="project-private">Client code · private</span>}</div></div>
-        </article>)}</div>
+        <div className="section-heading"><h2>Selected work</h2><p>Enterprise platforms I helped build, plus the portfolio you’re looking at.</p></div>
+        <div className="bento">{[...projects].sort((a, b) => (b.featured ? 2 : b.kind === 'personal' ? 1 : 0) - (a.featured ? 2 : a.kind === 'personal' ? 1 : 0)).map((p, i) => {
+          const tone = p.featured ? 'tile-blue' : p.kind === 'personal' ? 'tile-lime' : 'tile-dark'
+          const wide = p.featured ? 'span-4' : p.kind === 'personal' ? 'span-2' : 'span-3'
+          return <article className={`tile ${tone} ${wide}`} key={p.id ?? p.slug}>
+            <div className="tile-top"><span>{p.company ?? 'Portfolio'}</span>{p.featured && <span className="tile-badge">Featured</span>}{p.kind === 'personal' && <span className="tile-badge">Live</span>}</div>
+            <div className="tile-body"><h3>{p.title}</h3><p>{p.summary}</p></div>
+            <div className="tile-foot">
+              <div className="tag-list">{p.technologies.split(',').slice(0, p.featured ? 6 : 4).map(t => <span key={t}>{t.trim()}</span>)}</div>
+              <div className="project-links">{p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noreferrer">Source <ArrowUpRight size={15}/></a>}{p.demoUrl && <a href={p.demoUrl} target="_blank" rel="noreferrer">Live app <ArrowUpRight size={15}/></a>}{!p.githubUrl && !p.demoUrl && <span className="project-private">Client code · private</span>}</div>
+            </div>
+            <span className="tile-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          </article>
+        })}</div>
       </section>
 
       <section className="experience-section section-wrap" id="experience">
-        <div className="section-heading"><div><div className="eyebrow">Where I’ve worked</div><h2>Experience across<br/><span>BFSI, insurance and airlines.</span></h2></div><p>5+ years building full-stack products for enterprise clients.</p></div>
-        <ol className="timeline">{experience.map((e, i) => <li key={e.company} className="timeline-item"><span className="timeline-dot">{i === 0 ? <Briefcase size={14}/> : null}</span><div><h3>{e.company}</h3><p className="timeline-role">{e.role}</p><p>{e.focus}</p></div></li>)}</ol>
+        <div className="section-heading"><h2>Where I’ve shipped</h2><p>5+ years across BFSI, insurance and airline systems.</p></div>
+        <ol className="xp-list">{experience.map((e, i) => <li key={e.company}><span className={i === 0 ? 'xp-when now' : 'xp-when'}>{i === 0 ? 'Latest' : String(i + 1).padStart(2, '0')}</span><span className="xp-company">{e.company}</span><span className="xp-role">{e.role} · {e.focus}</span></li>)}</ol>
       </section>
 
-      <section className="about-section section-wrap" id="about"><div className="about-left"><div className="eyebrow">A little about me</div><h2>Curious by nature.<br/><span>Engineer by craft.</span></h2></div><div className="about-right"><p className="about-lead">I’m a software developer who enjoys building dependable backend systems and intuitive web experiences.</p><p>My day-to-day interests include Java, Spring Boot, REST API design, relational databases, and connecting services in a maintainable way. I also work with React and TypeScript to understand the product end to end.</p><p>I value readable code, continuous learning, thoughtful collaboration, and solving the actual problem—not adding complexity for its own sake. Across BFSI, insurance and airline projects I’ve worked on both sides of the stack — Spring Boot services, event-driven integrations and React front ends.</p><a className="text-link" href="#stack">Explore my toolkit <ArrowRight size={16}/></a></div></section>
+      <section className="stack-section section-wrap" id="stack">
+        <div className="section-heading"><h2>The stack</h2><p>Reliable foundations for products that keep growing.</p></div>
+        <div className="stack-grid">
+          <div className="stack-card"><span>Backend</span><p>Java 17 · Spring Boot · REST · Kafka · Camunda · PostgreSQL</p></div>
+          <div className="stack-card"><span>Frontend</span><p>React · TypeScript · Redux Saga · Formik · React Native</p></div>
+          <div className="stack-card wide"><span>Delivery</span><p>AWS · Docker · Jenkins · Azure DevOps · GitHub Actions · Playwright</p></div>
+        </div>
+      </section>
 
-      <section className="stack-section section-wrap" id="stack"><div className="section-heading"><div><div className="eyebrow">Tools of the trade</div><h2>Built with <span>intention.</span></h2></div><p>Reliable foundations for ideas that keep growing.</p></div><div className="skill-grid">{skills.map(({title,items,icon:Icon},i)=><article className="skill-card" key={title}><div className="skill-top"><span className="skill-icon"><Icon size={20}/></span><span>0{i+1}</span></div><h3>{title}</h3><p>{items}</p></article>)}</div><div className="tech-strip">{techs.map(t=><span key={t}>{t}</span>)}</div></section>
-
-      <section className="contact-section section-wrap" id="contact"><div className="contact-panel"><div className="eyebrow"><Sparkles size={13}/> Let’s build something</div><h2>Have a challenge?<br/><span>Let’s talk about it.</span></h2><p>Interested in backend engineering, full-stack projects, or collaboration? I’d be happy to connect.</p><div className="contact-actions"><a className="button button-primary" href="mailto:axemax.hq@gmail.com"><Mail size={16}/> axemax.hq@gmail.com <ArrowRight size={15}/></a><a className="button button-quiet" href={links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16}/> LinkedIn</a><a className="button button-quiet" href={links.github} target="_blank" rel="noreferrer"><Github size={16}/> GitHub</a></div><p className="contact-plain">{links.email}</p></div></section>
+      <section className="contact-band section-wrap" id="contact">
+        <div><h2>Got a hard problem?<br/><span>Let’s talk.</span></h2><p>{links.email}</p></div>
+        <div className="contact-actions"><a className="button button-ink" href={`mailto:${links.email}`}><Mail size={17}/> Email me</a><a className="button button-outline-ink" href={links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17}/> LinkedIn</a></div>
+      </section>
     </main>}
+
     {scrim}{confirmView}{toastView}
     {accountOpen && <AccountAccess onClose={() => { setAccountOpen(false); setPendingBuilder(false) }} onAuthenticated={handleUserAuthenticated} />}
     <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">A<span>M</span></span><span className="brand-name">AXEMAX<span>STUDIO</span></span></a><span>© {new Date().getFullYear()} SUNIL KUMAR · AXEMAX STUDIO</span><div className="footer-links"><button onClick={() => { setAdminOpen(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Studio admin</button><div className="footer-social"><a href={links.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={17}/></a><a href={links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={17}/></a></div></div></footer>

@@ -8,7 +8,7 @@ import { Brand, SectionHead, StatusPill, useUi } from '../../src/ui'
 
 export default function WorkScreen() {
   const { projects, status, refresh } = useProjects()
-  const { c } = useTheme()
+  const { c, dark } = useTheme()
   const ui = useUi()
   const st = useSt()
   const [filter, setFilter] = useState('All')
@@ -29,7 +29,7 @@ export default function WorkScreen() {
           {categories.map(cat => {
             const active = cat === filter
             return <Pressable key={cat} onPress={() => setFilter(cat)} style={[st.filter, active && st.filterActive]} accessibilityState={{ selected: active }}>
-              <Text style={[st.filterText, active && { color: '#fff' }]}>{cat}</Text>
+              <Text style={[st.filterText, active && { color: dark ? '#070a12' : '#ffffff' }]}>{cat}</Text>
             </Pressable>
           })}
         </ScrollView>
