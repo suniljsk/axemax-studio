@@ -10,7 +10,7 @@ export const RE = {
   personName: /^\p{L}[\p{L} .'-]{1,79}$/u,
   location: /^\p{L}[\p{L} .,'-]{1,99}$/u,
   email: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/,
-  phone: /^\+[1-9]\d{7,14}$/,
+  phone: /^(?:\+91[6-9]\d{9}|\+(?!91)[1-9]\d{7,14})$/,
   url: /^https?:\/\/([A-Za-z0-9-]+\.)+[A-Za-z]{2,}(:\d{1,5})?(\/\S*)?$/,
   linkedin: /^https:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]{3,100}\/?$/,
   github: /^https:\/\/(www\.)?github\.com\/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/?$/,
@@ -121,3 +121,46 @@ export function check<T extends Record<string, string>>(values: T, map: Partial<
   for (const k in map) { const e = map[k]!(values[k] ?? ''); if (e) out[k] = e }
   return out
 }
+
+// ---------- Phone number with a separate country code ----------
+export type Country = { code: string; name: string; flag: string; min: number; max: number; pattern?: RegExp; groups: number[]; example: string }
+
+/** Common country codes. `pattern` adds a country-specific rule on the local number. */
+export const COUNTRIES: Country[] = [
+  { code: '+91', name: 'India', flag: '🇮🇳', min: 10, max: 10, pattern: /^[6-9]\d{9}$/, groups: [5, 5], example: '98765 43210' },
+  { code: '+1', name: 'United States / Canada', flag: '🇺🇸', min: 10, max: 10, pattern: /^[2-9]\d{9}$/, groups: [3, 3, 4], example: '415 555 0132' },
+  { code: '+44', name: 'United Kingdom', flag: '🇬🇧', min: 10, max: 10, pattern: /^7\d{9}$/, groups: [4, 6], example: '7400 123456' },
+  { code: '+971', name: 'United Arab Emirates', flag: '🇦🇪', min: 9, max: 9, pattern: /^5\d{8}$/, groups: [2, 3, 4], example: '50 123 4567' },
+  { code: '+966', name: 'Saudi Arabia', flag: '🇸🇦', min: 9, max: 9, pattern: /^5\d{8}$/, groups: [2, 3, 4], example: '50 123 4567' },
+  { code: '+65', name: 'Singapore', flag: '🇸🇬', min: 8, max: 8, pattern: /^[89]\d{7}$/, groups: [4, 4], example: '8123 4567' },
+  { code: '+61', name: 'Australia', flag: '🇦🇺', min: 9, max: 9, pattern: /^4\d{8}$/, groups: [3, 3, 3], example: '412 345 678' },
+  { code: '+49', name: 'Germany', flag: '🇩🇪', min: 10, max: 11, pattern: /^1\d{9,10}$/, groups: [3, 8], example: '151 23456789' },
+]
+export const DEFAULT_COUNTRY = COUNTRIES[0]
+export const countryFor = (code: string) => COUNTRIES.find(c => c.code === code) ?? DEFAULT_COUNTRY
+
+/** Digits only, with a leading 0 (trunk prefix) dropped and capped at the country's length. */
+export const localDigits = (value: string, c: Country) => value.replace(/\D/g, '').replace(/^0+/, '').slice(0, c.max)
+
+/** "9876543210" → "98765 43210" using the country's grouping. */
+export function formatLocal(value: string, c: Country) {
+  const d = localDigits(value, c), out: string[] = []
+  let i = 0
+  for (const g of c.groups) { if (i >= d.length) break; out.push(d.slice(i, i + g)); i += g }
+  if (i < d.length) out[out.length - 1] += d.slice(i)
+  return out.join(' ')
+}
+
+/** Validation message for the local part, or '' when valid. */
+export function localPhoneRule(c: Country): Rule {
+  return v => {
+    const d = localDigits(v, c)
+    if (!d) return 'Phone number is required'
+    if (d.length < c.min) return `Enter ${c.min === c.max ? c.min : `${c.min}–${c.max}`} digits for ${c.name} (${d.length} now)`
+    if (c.pattern && !c.pattern.test(d)) return c.code === '+91' ? 'Indian mobile numbers start with 6, 7, 8 or 9' : `Enter a valid ${c.name} mobile number, e.g. ${c.example}`
+    return ''
+  }
+}
+
+/** Country code + local number → E.164, e.g. "+919876543210". */
+export const toE164 = (code: string, local: string) => code + localDigits(local, countryFor(code))
