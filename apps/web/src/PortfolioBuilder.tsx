@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, Download, Eye, FileText, LogOut, Plus, Save, Sparkles, Trash2 } from 'lucide-react'
 import { apiUrl, offlineMessage, readError } from './api'
+import { LogoMark } from './Logo'
 import { isMissing, normalizePhone, rules, summaryMessage } from './validation'
 import './PortfolioBuilder.css'
 
@@ -160,7 +161,7 @@ export default function PortfolioBuilder({ onClose, initialTheme = 'dark', token
     { key: 'skills', label: 'Skills (at least 3, comma-separated)', placeholder: 'Java, React, SQL, communication...', multiline: true },
   ]
   return <div className={`builder-shell theme-${theme}`}>
-    <header className="builder-topbar no-print"><button className="builder-back" onClick={onClose}><ArrowLeft size={16}/> Home</button><div className="builder-brand"><span className="builder-brand-mark">A<span>M</span></span><span><strong>AXEMAX</strong><small>PORTFOLIO BUILDER</small></span></div><div className="builder-top-actions">{userName && <span className="builder-user">Signed in as <b>{userName}</b></span>}<span className="save-indicator">● {savedLabel}</span><button className="builder-theme" onClick={() => setTheme(value => value === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? 'Light preview' : 'Dark preview'}</button><button className="builder-export" onClick={exportPdf}><Download size={15}/> Download PDF</button><button className="builder-export builder-save" onClick={saveToAccount} disabled={saving}><Save size={15}/> {saving ? 'Saving…' : 'Save to account'}</button>{onSignOut && <button className="builder-theme builder-signout" onClick={onSignOut}><LogOut size={15}/> Sign out</button>}</div></header>
+    <header className="builder-topbar no-print"><button className="builder-back" onClick={onClose}><ArrowLeft size={16}/> Home</button><div className="builder-brand"><LogoMark size={38}/><span><strong className="wordmark">folio<span>craft</span></strong><small>PORTFOLIO BUILDER</small></span></div><div className="builder-top-actions">{userName && <span className="builder-user">Signed in as <b>{userName}</b></span>}<span className="save-indicator">● {savedLabel}</span><button className="builder-theme" onClick={() => setTheme(value => value === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? 'Light preview' : 'Dark preview'}</button><button className="builder-export" onClick={exportPdf}><Download size={15}/> Download PDF</button><button className="builder-export builder-save" onClick={saveToAccount} disabled={saving}><Save size={15}/> {saving ? 'Saving…' : 'Save to account'}</button>{onSignOut && <button className="builder-theme builder-signout" onClick={onSignOut}><LogOut size={15}/> Sign out</button>}</div></header>
     <div className="builder-intro no-print"><div><div className="builder-eyebrow"><Sparkles size={13}/> YOUR NEXT CHAPTER STARTS HERE</div><h1>Build a portfolio that<br/><span>opens doors.</span></h1><p>Add your details, preview your story, and export a polished portfolio PDF. All fields are required. Save to your account to keep it and load it on any device.</p></div><div className="builder-step-note"><FileText size={22}/><span><strong>Made for your next opportunity</strong><small>Recruiters · Clients · Collaborators</small></span></div></div>
     <main className="builder-workspace">
       <section className="builder-editor no-print"><div className="editor-heading"><div><span className="builder-eyebrow">STEP 01 — YOUR CONTENT</span><h2>Tell your story</h2></div><span className="completion-pill">{[portfolio.name, portfolio.role, portfolio.summary, portfolio.skills].filter(v => v.trim()).length}/4 essentials</span></div>
@@ -182,7 +183,7 @@ export default function PortfolioBuilder({ onClose, initialTheme = 'dark', token
         {portfolio.projects.some(x=>x.name||x.description) && <section className="paper-section"><h4>SELECTED PROJECTS</h4>{portfolio.projects.filter(x=>x.name||x.description).map((item,i)=><div className="paper-entry" key={i}><div className="paper-entry-head"><strong>{item.name || 'Project'}</strong>{item.link && <span>{item.link}</span>}</div>{item.description && <p>{item.description}</p>}{item.technologies && <div className="paper-tech">{item.technologies}</div>}</div>)}</section>}
         {portfolio.education.trim() && <section className="paper-section"><h4>EDUCATION</h4><p className="preserve-lines">{portfolio.education}</p></section>}
         {portfolio.certifications.trim() && <section className="paper-section"><h4>CERTIFICATIONS & ACHIEVEMENTS</h4><p className="preserve-lines">{portfolio.certifications}</p></section>}
-        <footer className="paper-footer">CREATED WITH AXEMAX STUDIO <span>PORTFOLIO · {new Date().getFullYear()}</span></footer>
+        <footer className="paper-footer">CREATED WITH FOLIOCRAFT <span>PORTFOLIO · {new Date().getFullYear()}</span></footer>
       </article><p className="preview-footnote no-print">Preview reflects your current draft. Longer portfolios may span multiple PDF pages.</p></section>
     </main>
   </div>

@@ -1,5 +1,5 @@
 import { ReactNode } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View, ViewStyle } from 'react-native'
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, ViewStyle } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Feather } from '@expo/vector-icons'
 import { useStyles, useTheme } from './theme'
@@ -22,9 +22,10 @@ export function ThemeToggle() {
 
 export function Brand({ right }: { right?: ReactNode }) {
   const s = useUi()
+  const { c } = useTheme()
   return <View style={s.brandRow}>
-    <View style={s.logo}><Text style={s.logoText}>A</Text><Text style={s.logoText}>M</Text></View>
-    <View><Text style={s.brand}>AXEMAX</Text><Text style={s.subbrand}>STUDIO</Text></View>
+    <Image source={require('../assets/logo.png')} style={s.logo} accessibilityLabel="Foliocraft" />
+    <Text style={s.brand}>folio<Text style={{ color: c.accent }}>craft</Text></Text>
     <View style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 10 }}>{right}<ThemeToggle /><AccountButton /></View>
   </View>
 }
@@ -69,9 +70,9 @@ export const useUi = () => useStyles(c => StyleSheet.create({
   safe: { flex: 1, backgroundColor: c.bg },
   scroll: { paddingHorizontal: 16, paddingBottom: 48 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, marginHorizontal: -16, paddingHorizontal: 16, backgroundColor: c.card, borderBottomWidth: 1, borderBottomColor: c.border },
-  logo: { width: 42, height: 42, borderRadius: 8, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 42, height: 42, borderRadius: 11 },
   logoText: { color: c.onAccent, fontSize: 15, fontWeight: '800', lineHeight: 16 },
-  brand: { color: c.text, fontSize: 17, fontWeight: '700', letterSpacing: 0.6 },
+  brand: { color: c.text, fontSize: 21, fontWeight: '800', letterSpacing: -0.6 },
   subbrand: { color: c.muted, fontSize: 11, fontWeight: '600', letterSpacing: 3.5, marginTop: 1 },
   round: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 20, backgroundColor: c.card2 },

@@ -34,7 +34,7 @@ export const projects: Project[] = [
     technologies: 'Spring Boot, React, REST API',
   },
   {
-    title: 'AxeMax Studio', slug: 'axemax-studio', kind: 'personal', company: 'Personal project',
+    title: 'Foliocraft', slug: 'foliocraft', kind: 'personal', company: 'Personal project',
     summary: 'This portfolio: a React website, Expo mobile app and Spring Boot API with JWT auth, Flyway migrations and CI/CD to GitHub Pages.',
     technologies: 'React, TypeScript, React Native, Spring Boot, PostgreSQL, Docker, GitHub Actions',
     githubUrl: 'https://github.com/suniljsk/axemax-studio', demoUrl: 'https://suniljsk.github.io/axemax-studio/app/',

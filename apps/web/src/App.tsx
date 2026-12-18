@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import PortfolioBuilder from './PortfolioBuilder'
 import AccountAccess from './AccountAccess'
 import { apiUrl } from './api'
+import { LogoMark, Wordmark } from './Logo'
 import { isMissing, rules, summaryMessage } from './validation'
 import { projects as portfolioProjects, experience, links, type Project } from './portfolio'
 import { ArrowDownRight, ArrowRight, Github, Linkedin, Mail, Menu, X, ExternalLink, Code2, Layers3, Smartphone, Terminal, Sparkles, Sun, Moon, Pencil, Trash2, XCircle, FileText, Download, Briefcase, ArrowUpRight, LogIn, LogOut, UserPlus, CheckCircle2, AlertCircle, UserCircle2 } from 'lucide-react'
@@ -175,7 +176,7 @@ export default function App() {
     </section>
   </div>
   const themeButton = <button className="theme-icon-toggle" onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>{theme === 'dark' ? <Sun size={17}/> : <Moon size={17}/>}</button>
-  const brand = <a className="brand" href="#home" aria-label="AxeMax Studio home" onClick={() => setMenuOpen(false)}><span className="brand-mark">A<span>M</span></span><span className="brand-name">AXEMAX<span>STUDIO</span></span></a>
+  const brand = <a className="brand" href="#home" aria-label="Foliocraft home" onClick={() => setMenuOpen(false)}><LogoMark/><Wordmark/></a>
   const scrim = menuOpen && <div className="nav-scrim" onClick={() => setMenuOpen(false)} aria-hidden="true"/>
 
   // ---------- Signed out: the sign-in screen comes first ----------
@@ -193,7 +194,7 @@ export default function App() {
     {scrim}
     <main className="gate section-wrap">
       <section className="gate-copy rise">
-        <p className="status-pill"><span className="pulse-dot"/>AxeMax Studio</p>
+        <p className="status-pill"><span className="pulse-dot"/>Portfolios, carefully made</p>
         <h1>Your portfolio, <span>built to get hired.</span></h1>
         <p className="hero-text">Sign in to edit your portfolio, save it to your account and export a polished PDF.</p>
         <div className="float-card" aria-hidden="true">
@@ -203,7 +204,7 @@ export default function App() {
       </section>
       <AccountAccess embedded initialMode={gateMode} onModeChange={m => { if (m !== 'verify') setGateMode(m) }} onClose={() => {}} onAuthenticated={handleUserAuthenticated} />
     </main>
-    <footer className="footer section-wrap"><span>© {new Date().getFullYear()} SUNIL KUMAR · AXEMAX STUDIO</span><div className="footer-social"><a href={links.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={17}/></a><a href={links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={17}/></a></div></footer>
+    <footer className="footer section-wrap"><span>© {new Date().getFullYear()} Sunil Kumar · Foliocraft</span><div className="footer-social"><a href={links.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={17}/></a><a href={links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={17}/></a></div></footer>
     {toastView}
   </div>
 
@@ -233,7 +234,7 @@ export default function App() {
         <a className="text-link back-link" href="#home"><ArrowRight size={15} style={{ transform: 'rotate(180deg)' }}/> Back to portfolio</a>
         <div className="eyebrow">A side project for creators</div>
         <h2>Build your own<br/><span>developer portfolio.</span></h2>
-        <p className="hero-text">AxeMax Studio includes a guided portfolio builder with live preview and PDF export. Create a free account to save your work.</p>
+        <p className="hero-text">Foliocraft is a guided portfolio builder with live preview and PDF export. Create a free account to save your work.</p>
         <div className="hero-actions">
           <button className="button button-primary" onClick={requestBuilder}>{userToken ? 'Open the builder' : 'Get started'} <ArrowRight size={16}/></button>
           <button className="button button-quiet" onClick={requestSignOut}><LogOut size={16}/> Sign out · {userName}</button>
@@ -324,7 +325,7 @@ export default function App() {
 
     {scrim}{confirmView}{toastView}
     {accountOpen && <AccountAccess onClose={() => { setAccountOpen(false); setPendingBuilder(false) }} onAuthenticated={handleUserAuthenticated} />}
-    <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">A<span>M</span></span><span className="brand-name">AXEMAX<span>STUDIO</span></span></a><span>© {new Date().getFullYear()} SUNIL KUMAR · AXEMAX STUDIO</span><div className="footer-links"><button onClick={() => { setAdminOpen(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Studio admin</button><div className="footer-social"><a href={links.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={17}/></a><a href={links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={17}/></a></div></div></footer>
+    <footer className="footer section-wrap"><a className="brand" href="#home" aria-label="Foliocraft home"><LogoMark size={34}/><Wordmark/></a><span>© {new Date().getFullYear()} Sunil Kumar · Foliocraft</span><div className="footer-links"><button onClick={() => { setAdminOpen(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Studio admin</button><div className="footer-social"><a href={links.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={17}/></a><a href={links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={17}/></a></div></div></footer>
   </div>
 }
 function ArrowUpRightIcon(){ return <ArrowRight size={17}/> }
