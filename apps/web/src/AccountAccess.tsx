@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, CheckCircle2, Eye, EyeOff, ShieldCheck, X } from 'lucide-react'
 import './AccountAccess.css'
 import { apiUrl } from './api'
-import { COUNTRIES, DEFAULT_COUNTRY, confirmPassword as confirmRule, countryFor, formatLocal, localPhoneRule, rules, toE164 } from './validation'
+import { COUNTRIES, DEFAULT_COUNTRY, isMissing, summaryMessage, confirmPassword as confirmRule, countryFor, formatLocal, localPhoneRule, rules, toE164 } from './validation'
 
 type Props = {
   onClose: () => void
@@ -53,7 +53,8 @@ export default function AccountAccess({ onClose, onAuthenticated, embedded = fal
   }
   const checkField = (key: string) => setFieldErrors(e => { const m = ruleSet()[key]?.() ?? ''; const n = { ...e }; if (m) n[key] = m; else delete n[key]; return n })
   const bind = (key: string) => ({ 'aria-invalid': !!fieldErrors[key] || undefined, onBlur: () => checkField(key) })
-  const fe = (key: string) => fieldErrors[key] ? <small className="field-error" role="alert">{fieldErrors[key]}</small> : null
+  // Missing fields are only highlighted; format problems get one short line under the field.
+  const fe = (key: string) => fieldErrors[key] && !isMissing(fieldErrors[key]) ? <small className="field-error" role="alert">{fieldErrors[key]}</small> : null
   const switchMode = (m: 'login' | 'register') => { setMode(m); setError(''); setNotice(''); setFieldErrors({}) }
 
   useEffect(() => {
@@ -81,7 +82,7 @@ export default function AccountAccess({ onClose, onAuthenticated, embedded = fal
     for (const [k, rule] of Object.entries(ruleSet())) { const m = rule(); if (m) found[k] = m }
     setFieldErrors(found)
     if (Object.keys(found).length) {
-      setError(`Please fix ${Object.keys(found).length} field${Object.keys(found).length > 1 ? 's' : ''} below.`)
+      setError(summaryMessage(Object.values(found)))
       return
     }
     setBusy(true)
@@ -163,11 +164,11 @@ export default function AccountAccess({ onClose, onAuthenticated, embedded = fal
                 value={phoneNumber} onChange={e => { const v = formatLocal(e.target.value, country); setPhoneNumber(v); if (fieldErrors.phoneNumber) setFieldErrors(f => { const n = { ...f }; const m = localPhoneRule(country)(v); if (m) n.phoneNumber = m; else delete n.phoneNumber; return n }) }}
                 placeholder={country.example} maxLength={country.max + country.groups.length} required/>
             </div>
-            {fe('phoneNumber') ?? <small className="auth-hint">{country.name}: {country.min === country.max ? country.min : `${country.min}–${country.max}`} digits{countryCode === '+91' ? ', starting with 6–9' : ''}. Saved as {countryCode} {phoneNumber || country.example}.</small>}
+            {fe('phoneNumber') ?? <small className="auth-hint">{country.name}: {country.min === country.max ? country.min : `${country.min}–${country.max}`} digits{countryCode === '+91' ? ', starting with 6–9' : ''}.</small>}
           </div>
           <label>Password <span className="auth-required">*</span><span className="auth-password-wrap"><input type={showPassword ? 'text' : 'password'} {...bind('password')} value={password} onChange={e => setPassword(e.target.value)} minLength={10} maxLength={72} autoComplete="new-password" required placeholder="At least 10 characters"/><button type="button" className="auth-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span>{fe('password') ?? <small className="auth-hint">10–72 characters with uppercase, lowercase, a number and a symbol. No spaces.</small>}</label>
           <label>Confirm password <span className="auth-required">*</span><span className="auth-password-wrap"><input type={showConfirmPassword ? 'text' : 'password'} {...bind('confirmPassword')} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} minLength={10} maxLength={72} autoComplete="new-password" required placeholder="Re-enter your password"/><button type="button" className="auth-eye" onClick={() => setShowConfirmPassword(v => !v)} aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}>{showConfirmPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span>{fe('confirmPassword')}</label>
-          <label className="auth-consent"><input type="checkbox" checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} required/><span>I agree to the <button type="button" onClick={() => setLegalPage('terms')}>Terms of Service</button> and <button type="button" onClick={() => setLegalPage('privacy')}>Privacy Policy</button>. <span className="auth-required">*</span></span></label>{fe('terms')}
+          <label className="auth-consent"><input type="checkbox" checked={acceptedTerms} aria-invalid={!!fieldErrors.terms || undefined} onChange={e => { setAcceptedTerms(e.target.checked); if (e.target.checked) setFieldErrors(f => { const n = { ...f }; delete n.terms; return n }) }} required/><span>I agree to the <button type="button" onClick={() => setLegalPage('terms')}>Terms of Service</button> and <button type="button" onClick={() => setLegalPage('privacy')}>Privacy Policy</button>. <span className="auth-required">*</span></span></label>{fe('terms')}
         </>}
         {mode === 'login' && <>
           <label>Username or email<input {...bind('identifier')} value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" required placeholder="Your username or email"/>{fe('identifier')}</label>

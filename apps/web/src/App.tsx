@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import PortfolioBuilder from './PortfolioBuilder'
 import AccountAccess from './AccountAccess'
 import { apiUrl } from './api'
-import { rules } from './validation'
+import { isMissing, rules, summaryMessage } from './validation'
 import { projects as portfolioProjects, experience, links, type Project } from './portfolio'
 import { ArrowDownRight, ArrowRight, Github, Linkedin, Mail, Menu, X, ExternalLink, Code2, Layers3, Smartphone, Terminal, Sparkles, Sun, Moon, Pencil, Trash2, XCircle, FileText, Download, Briefcase, ArrowUpRight, LogIn, LogOut, UserPlus, CheckCircle2, AlertCircle, UserCircle2 } from 'lucide-react'
 
@@ -61,8 +61,8 @@ export default function App() {
   }
   const loginRules: Record<string, () => string> = { email: () => rules.email(email), password: () => rules.loginPassword(password) }
   const adminBind = (key: string, set: Record<string, () => string>) => ({ 'aria-invalid': !!adminErrors[key] || undefined, onBlur: () => setAdminErrors(e => { const m = set[key]?.() ?? ''; const n = { ...e }; if (m) n[key] = m; else delete n[key]; return n }) })
-  const adminErr = (key: string) => adminErrors[key] ? <small className="field-error">{adminErrors[key]}</small> : null
-  const runRules = (set: Record<string, () => string>) => { const f: Record<string, string> = {}; for (const [k, r] of Object.entries(set)) { const m = r(); if (m) f[k] = m } setAdminErrors(f); return Object.keys(f).length === 0 }
+  const adminErr = (key: string) => adminErrors[key] && !isMissing(adminErrors[key]) ? <small className="field-error">{adminErrors[key]}</small> : null
+  const runRules = (set: Record<string, () => string>) => { const f: Record<string, string> = {}; for (const [k, r] of Object.entries(set)) { const m = r(); if (m) f[k] = m } setAdminErrors(f); if (Object.keys(f).length) setNotice(summaryMessage(Object.values(f))); return Object.keys(f).length === 0 }
 
   useEffect(() => {
     if (window.location.pathname === '/verify-email' && new URLSearchParams(window.location.search).has('token')) setAccountOpen(true)
@@ -122,7 +122,7 @@ export default function App() {
 
   async function login(e: React.FormEvent) {
     e.preventDefault(); setNotice('')
-    if (!runRules(loginRules)) { setNotice('Please fix the highlighted fields.'); return }
+    if (!runRules(loginRules)) return
     try {
       const r = await fetch(apiUrl('/api/v1/auth/login'), { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ email: email.trim().toLowerCase(), password }) })
       if (!r.ok) throw new Error('Login failed. Check the API and credentials.')
@@ -150,7 +150,7 @@ export default function App() {
   }
   async function createProject(e: React.FormEvent) {
     e.preventDefault(); setNotice('')
-    if (!runRules(adminRules)) { setNotice('Please fix the highlighted fields.'); return }
+    if (!runRules(adminRules)) return
     const slug = projectSlug || projectTitle.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
     try {
       const r = await fetch(apiUrl(editingId == null ? '/api/v1/admin/projects' : `/api/v1/admin/projects/${editingId}`), { method: editingId == null ? 'POST' : 'PUT', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`}, body: JSON.stringify({

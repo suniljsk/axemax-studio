@@ -31,8 +31,8 @@ export const required = (label: string): Rule => v => (t(v) ? '' : `${label} is 
 export const length = (label: string, min: number, max: number): Rule => v => {
   const n = t(v).length
   if (!n) return `${label} is required`
-  if (n < min) return `${label} must be at least ${min} characters (${n} now)`
-  if (n > max) return `${label} must be at most ${max} characters (${n} now)`
+  if (n < min) return `At least ${min} characters`
+  if (n > max) return `At most ${max} characters`
   return ''
 }
 
@@ -40,21 +40,21 @@ export const all = (...rules: Rule[]): Rule => v => { for (const r of rules) { c
 const match = (re: RegExp, msg: string): Rule => v => (re.test(t(v)) ? '' : msg)
 
 export const rules = {
-  fullName: all(length('Full name', 2, 80), match(RE.personName, 'Use letters, spaces, dots, apostrophes or hyphens only')),
-  title: all(length('Professional title', 2, 100), match(/\p{L}/u, 'Professional title must contain letters')),
-  email: all(required('Email'), v => (t(v).length > 254 ? 'Email is too long' : ''), match(RE.email, 'Enter a valid email, e.g. name@example.com')),
-  phone: (v: string) => (!t(v) ? 'Phone number is required' : RE.phone.test(normalizePhone(v)) ? '' : 'Use international format with country code, e.g. +91 98765 43210'),
-  location: all(length('Location', 2, 100), match(RE.location, 'Use letters, spaces and commas, e.g. Chennai, India')),
-  website: all(required('Website URL'), v => (t(v).length > 500 ? 'URL is too long' : ''), match(RE.url, 'Enter a full URL starting with https://, e.g. https://yourname.dev')),
-  linkedin: all(required('LinkedIn URL'), match(RE.linkedin, 'Use your profile link, e.g. https://www.linkedin.com/in/your-name')),
-  github: all(required('GitHub URL'), match(RE.github, 'Use your profile link, e.g. https://github.com/your-username')),
+  fullName: all(length('Full name', 2, 80), match(RE.personName, 'Use letters only')),
+  title: all(length('Professional title', 2, 100), match(/\p{L}/u, 'Use letters')),
+  email: all(required('Email'), v => (t(v).length > 254 ? 'Email is too long' : ''), match(RE.email, 'Enter a valid email')),
+  phone: (v: string) => (!t(v) ? 'Phone number is required' : RE.phone.test(normalizePhone(v)) ? '' : 'Enter a valid phone number with country code'),
+  location: all(length('Location', 2, 100), match(RE.location, 'Enter a city and country')),
+  website: all(required('Website URL'), v => (t(v).length > 500 ? 'URL is too long' : ''), match(RE.url, 'Enter a valid link (https://…)')),
+  linkedin: all(required('LinkedIn URL'), match(RE.linkedin, 'Enter your LinkedIn profile link')),
+  github: all(required('GitHub URL'), match(RE.github, 'Enter your GitHub profile link')),
   summary: length('Professional summary', 50, 1000),
   skills: (v: string) => {
     if (!t(v)) return 'Skills are required'
     const items = v.split(',').map(s => s.trim()).filter(Boolean)
-    if (items.length < 3) return 'Add at least 3 skills, separated by commas'
+    if (items.length < 3) return 'Add at least 3 skills'
     if (items.length > 30) return 'Add at most 30 skills'
-    if (items.some(s => s.length > 40)) return 'Each skill must be 40 characters or fewer'
+    if (items.some(s => s.length > 40)) return 'Keep each skill short'
     if (new Set(items.map(s => s.toLowerCase())).size !== items.length) return 'Remove duplicate skills'
     return ''
   },
@@ -66,16 +66,16 @@ export const rules = {
     if (!t(v)) return 'Technologies are required'
     const items = v.split(',').map(s => s.trim()).filter(Boolean)
     if (items.length > 15) return 'List at most 15 technologies'
-    if (items.some(s => s.length > 40)) return 'Each technology must be 40 characters or fewer'
+    if (items.some(s => s.length > 40)) return 'Keep each item short'
     return ''
   },
-  projectLink: all(required('Project link'), match(RE.url, 'Enter a full URL starting with https://')),
-  jobTitle: all(length('Job title', 2, 100), match(/\p{L}/u, 'Job title must contain letters')),
+  projectLink: all(required('Project link'), match(RE.url, 'Enter a valid link (https://…)')),
+  jobTitle: all(length('Job title', 2, 100), match(/\p{L}/u, 'Use letters')),
   company: length('Company', 2, 100),
   dates: (v: string) => {
     const m = RE.dates.exec(t(v))
     if (!t(v)) return 'Dates are required'
-    if (!m) return 'Use the format Jan 2022 – Present or Jan 2020 – Mar 2022'
+    if (!m) return 'Use Jan 2022 – Present'
     const start = MONTHS.indexOf(m[1].toLowerCase()), sy = +m[2]
     if (start < 0) return `Unknown month “${m[1]}”. Use Jan, Feb, Mar …`
     const now = new Date(), cur = now.getFullYear() * 12 + now.getMonth()
@@ -92,25 +92,25 @@ export const rules = {
     return ''
   },
   experienceDetails: length('Experience details', 30, 2000),
-  username: all(required('Username'), match(RE.username, '3–30 characters, start with a letter; letters, numbers, dot, underscore or hyphen')),
+  username: all(required('Username'), match(RE.username, '3–30 characters, starting with a letter')),
   identifier: all(required('Username or email'), v => (t(v).length < 3 ? 'Enter at least 3 characters' : t(v).length > 254 ? 'Too long' : '')),
   newPassword: (v: string) => {
     if (!v) return 'Password is required'
     if (/\s/.test(v)) return 'Password cannot contain spaces'
-    if (v.length < 10) return `Password must be at least 10 characters (${v.length} now)`
+    if (v.length < 10) return 'At least 10 characters'
     if (v.length > 72) return 'Password must be at most 72 characters'
     const missing = [!/[a-z]/.test(v) && 'a lowercase letter', !/[A-Z]/.test(v) && 'an uppercase letter', !/\d/.test(v) && 'a number', !/[^A-Za-z0-9\s]/.test(v) && 'a symbol'].filter(Boolean)
-    return missing.length ? `Password needs ${missing.join(', ')}` : ''
+    return missing.length ? `Add ${missing.join(', ')}` : ''
   },
   loginPassword: (v: string) => (!v ? 'Password is required' : v.length > 72 ? 'Password is too long' : ''),
   otp: all(required('Verification code'), match(RE.otp, 'Enter the 6-digit code')),
   contactSubject: length('Subject', 3, 150),
   contactMessage: length('Message', 20, 5000),
   projectTitle: length('Title', 3, 160),
-  slug: (v: string) => (!t(v) ? '' : RE.slug.test(t(v)) && t(v).length <= 180 ? '' : 'Use lowercase letters, numbers and single hyphens, e.g. my-project'),
+  slug: (v: string) => (!t(v) ? '' : RE.slug.test(t(v)) && t(v).length <= 180 ? '' : 'Use lowercase letters, numbers and hyphens'),
   projectSummary: length('Summary', 20, 320),
   longDescription: length('Description', 30, 10000),
-  optionalUrl: (v: string) => (!t(v) ? '' : RE.url.test(t(v)) && t(v).length <= 500 ? '' : 'Enter a full URL starting with https://'),
+  optionalUrl: (v: string) => (!t(v) ? '' : RE.url.test(t(v)) && t(v).length <= 500 ? '' : 'Enter a valid link (https://…)'),
 }
 
 export const confirmPassword = (password: string): Rule => v => (!v ? 'Please confirm your password' : v === password ? '' : 'Passwords do not match')
@@ -156,11 +156,22 @@ export function localPhoneRule(c: Country): Rule {
   return v => {
     const d = localDigits(v, c)
     if (!d) return 'Phone number is required'
-    if (d.length < c.min) return `Enter ${c.min === c.max ? c.min : `${c.min}–${c.max}`} digits for ${c.name} (${d.length} now)`
-    if (c.pattern && !c.pattern.test(d)) return c.code === '+91' ? 'Indian mobile numbers start with 6, 7, 8 or 9' : `Enter a valid ${c.name} mobile number, e.g. ${c.example}`
+    if (d.length < c.min) return `Enter ${c.min === c.max ? c.min : `${c.min}–${c.max}`} digits`
+    if (c.pattern && !c.pattern.test(d)) return c.code === '+91' ? 'Must start with 6, 7, 8 or 9' : 'Enter a valid mobile number'
     return ''
   }
 }
 
 /** Country code + local number → E.164, e.g. "+919876543210". */
 export const toE164 = (code: string, local: string) => code + localDigits(local, countryFor(code))
+
+// ---------- Simple error display ----------
+/** True for "X is required"-type messages: those fields are just highlighted, with no text under them. */
+export const isMissing = (message?: string) => !!message && /(is|are) required$|^Please confirm your password$|^Please accept/.test(message)
+
+/** One short line for the top of a form. */
+export function summaryMessage(messages: (string | undefined)[]) {
+  const list = messages.filter(Boolean) as string[]
+  if (!list.length) return ''
+  return list.every(isMissing) ? 'Please fill in the highlighted fields.' : 'Please check the highlighted fields.'
+}
