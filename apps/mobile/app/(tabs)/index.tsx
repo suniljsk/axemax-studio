@@ -1,4 +1,4 @@
-import { Linking, StyleSheet, Text, View } from 'react-native'
+import { Image, Linking, StyleSheet, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { useProjects } from '../../src/api'
 import { LINKEDIN_URL, services } from '../../src/data'
@@ -16,24 +16,27 @@ export default function HomeScreen() {
     <Brand right={<StatusPill live={status === 'live'} />} />
 
     <View style={st.hero}>
-      <View style={st.kickerRow}><View style={st.liveDot} /><Text style={t.kicker}>Java backend · Full-stack</Text></View>
-      <Text style={[t.h1, { marginTop: 14 }]}>Building digital{'\n'}<Text style={{ color: c.accent }}>things that matter.</Text></Text>
-      <Text style={[t.body, { marginTop: 16 }]}>Hey, I’m Sunil Kumar — a software developer focused on Java, Spring Boot, React, and reliable APIs. I enjoy turning complex problems into clear, useful digital experiences.</Text>
+      <View style={st.pill}><View style={st.liveDot} /><Text style={st.pillText}>Open to senior full-stack roles</Text></View>
+      <Text style={[t.h1, { marginTop: 18 }]}>I build Java systems <Text style={{ color: c.accent }}>that don’t flinch.</Text></Text>
+      <Text style={[t.body, { marginTop: 14 }]}>Full-stack engineer with 5+ years shipping Spring Boot services and React front ends for banking, insurance and airline teams.</Text>
       <View style={st.ctaRow}>
         <Button label="View work" icon="briefcase" onPress={() => router.navigate('/work')} style={{ flex: 1 }} />
         <Button label="Connect" icon="linkedin" variant="ghost" onPress={() => Linking.openURL(LINKEDIN_URL)} style={{ flex: 1 }} />
       </View>
     </View>
 
-    <View style={[ui.card, st.profile]}>
-      <View style={[st.cover, { backgroundColor: c.cover }]} />
-      <View style={st.avatar}><Text style={st.avatarText}>SK</Text></View>
-      <Text style={[t.h3, { fontSize: 23, textAlign: 'center' }]}>Sunil Kumar</Text>
-      <Text style={[t.body, { color: c.text, textAlign: 'center', marginTop: 2 }]}>Full-stack developer · Java · Spring Boot · React</Text>
-      <Text style={[t.small, { textAlign: 'center', marginTop: 2 }]}>NTT DATA · Incedo · Cloud Halo · TCS</Text>
+    <View style={[ui.card, st.now]}>
+      <View style={st.photoWrap}>
+        <Image source={require('../../assets/profile-portrait.jpg')} style={st.photo} resizeMode="cover" accessibilityLabel="Sunil Kumar" />
+        <View style={st.photoShade} />
+        <View style={st.photoCaption}><Text style={st.photoName}>Sunil Kumar</Text><Text style={st.photoRole}>Full-stack engineer · Chennai</Text></View>
+      </View>
+      <View style={st.nowHead}><Text style={st.mono}>~/sunil/now.yml</Text><Text style={[st.mono, { color: c.limeText }]}>● live</Text></View>
+      {[['role', 'Senior Software Engineer'], ['based', 'Chennai, India'], ['core', 'Java 17 · Spring Boot · React'], ['ships', 'Kafka · Camunda · AWS']].map(([k, v]) =>
+        <Text key={k} style={[st.mono, { fontSize: 14, lineHeight: 26, color: c.text }]}><Text style={{ color: c.accent }}>{k}:</Text> {v}</Text>)}
       <View style={st.stats}>
-        {[['5+', 'Years'], ['3', 'Domains'], [String(projects.length), 'Projects']].map(([n, l]) => <View key={l} style={{ alignItems: 'center', flex: 1 }}>
-          <Text style={st.statNum}>{n}</Text><Text style={t.small}>{l}</Text>
+        {[['5+', 'years'], ['3', 'domains'], ['4', 'companies']].map(([n, l]) => <View key={l} style={st.stat}>
+          <Text style={st.statNum}>{n}</Text><Text style={[t.small, { fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit>{l}</Text>
         </View>)}
       </View>
     </View>
@@ -56,15 +59,22 @@ export default function HomeScreen() {
 
 const useSt = () => useStyles(c => StyleSheet.create({
   hero: { paddingTop: 28, paddingBottom: 24 },
-  kickerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   liveDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: c.green },
   ctaRow: { flexDirection: 'row', gap: 10, marginTop: 22 },
-  profile: { paddingTop: 0, overflow: 'hidden', marginBottom: 4 },
-  cover: { height: 84, marginHorizontal: -20 },
-  avatar: { width: 96, height: 96, borderRadius: 48, backgroundColor: c.avatarBg, borderWidth: 4, borderColor: c.card, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginTop: -48, marginBottom: 10 },
-  avatarText: { fontWeight: '700', fontSize: 30, color: c.avatarText },
-  stats: { flexDirection: 'row', marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.border },
-  statNum: { fontSize: 23, fontWeight: '700', color: c.accent },
+  pill: { flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center', gap: 8, paddingVertical: 7, paddingHorizontal: 14, borderRadius: 20, backgroundColor: c.limeSoft },
+  pillText: { fontSize: 14, fontWeight: '600', color: c.limeText },
+  now: { borderRadius: 24, marginBottom: 4, overflow: 'hidden' },
+  photoWrap: { height: 300, marginTop: -20, marginHorizontal: -20, marginBottom: 18, backgroundColor: c.card2 },
+  photo: { width: '100%', height: '100%' },
+  photoShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 130, backgroundColor: 'rgba(7,10,18,0.55)' },
+  photoCaption: { position: 'absolute', left: 18, right: 18, bottom: 16 },
+  photoName: { color: '#ffffff', fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
+  photoRole: { color: 'rgba(255,255,255,0.85)', fontSize: 14, marginTop: 2 },
+  nowHead: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
+  mono: { fontFamily: 'monospace', fontSize: 12, color: c.subtle },
+  stat: { flex: 1, borderRadius: 14, backgroundColor: c.card2, paddingVertical: 12, paddingHorizontal: 10 },
+  stats: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  statNum: { fontSize: 26, fontWeight: '800', color: c.text },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   num: { fontSize: 14, fontWeight: '600', color: c.subtle },
   footer: { textAlign: 'center', color: c.subtle, fontSize: 14, marginTop: 32 },

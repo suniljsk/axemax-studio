@@ -73,8 +73,8 @@ export default function SignInScreen() {
       <Brand />
       <View style={{ paddingTop: 26, paddingBottom: 18 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><View style={st.dot} /><Text style={t.kicker}>AxeMax Studio</Text></View>
-        <Text style={[t.h1, { fontSize: 34, lineHeight: 39, marginTop: 10 }]}>Build a portfolio that <Text style={{ color: c.accent }}>opens doors.</Text></Text>
-        <Text style={[t.body, { marginTop: 10 }]}>Sign in to explore portfolios and build your own.</Text>
+        <Text style={[t.h1, { fontSize: 34, lineHeight: 39, marginTop: 10 }]}>Your portfolio, <Text style={{ color: c.accent }}>built to get hired.</Text></Text>
+        <Text style={[t.body, { marginTop: 10 }]}>Sign in to see the work and build your own.</Text>
       </View>
 
       <View style={ui.card}>

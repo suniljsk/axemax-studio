@@ -4,24 +4,26 @@ import { useColorScheme } from 'react-native'
 // LinkedIn-inspired palettes. The app follows the phone's light/dark setting
 // until the user picks one with the theme button.
 const light = {
-  bg: '#f4f2ee', card: '#ffffff', card2: '#f8fafd', border: '#e0dfdc',
-  text: 'rgba(0,0,0,0.9)', muted: 'rgba(0,0,0,0.6)', subtle: 'rgba(0,0,0,0.45)',
-  accent: '#0a66c2', accentSoft: '#e8f3ff', onAccent: '#ffffff', green: '#057642',
-  tabBar: '#ffffff', cover: '#0a66c2', avatarBg: '#cfe5fb', avatarText: '#0a3d6e',
+  bg: '#f4f5f9', card: '#ffffff', card2: '#eceef4', border: 'rgba(7,10,18,0.1)',
+  text: '#070a12', muted: '#4a5368', subtle: '#5d667b',
+  accent: '#3d63f0', accentSoft: '#e4eafe', onAccent: '#ffffff', green: '#3b6100',
+  lime: '#c6f432', limeSoft: '#eaf9c2', limeText: '#3b6100',
+  tabBar: '#ffffff', cover: '#3d63f0', avatarBg: '#c6f432', avatarText: '#070a12',
 }
 const dark: typeof light = {
-  bg: '#000000', card: '#1b1f23', card2: '#22272c', border: '#38434f',
-  text: 'rgba(255,255,255,0.9)', muted: 'rgba(255,255,255,0.62)', subtle: 'rgba(255,255,255,0.45)',
-  accent: '#71b7fb', accentSoft: '#1d2e40', onAccent: '#000000', green: '#44c18b',
-  tabBar: '#1b1f23', cover: '#0a4a8c', avatarBg: '#cfe5fb', avatarText: '#0a3d6e',
+  bg: '#070a12', card: '#111727', card2: '#0c111e', border: 'rgba(255,255,255,0.09)',
+  text: '#eef1f8', muted: '#a9b3c9', subtle: '#7e8aa6',
+  accent: '#4f7cff', accentSoft: 'rgba(79,124,255,0.16)', onAccent: '#ffffff', green: '#c6f432',
+  lime: '#c6f432', limeSoft: 'rgba(198,244,50,0.1)', limeText: '#c6f432',
+  tabBar: '#0c111e', cover: '#4f7cff', avatarBg: '#c6f432', avatarText: '#070a12',
 }
 export type Colors = typeof light
-export const artColors = ['#0a66c2', '#0b6b78', '#6a4fc0', '#2b3b4f']
+export const artColors = ['#4f7cff', '#1b2440', '#2a1f4f', '#12303a']
 
 export const makeType = (c: Colors) => ({
   kicker: { fontSize: 15, fontWeight: '600' as const, color: c.accent },
-  h1: { fontSize: 40, lineHeight: 44, color: c.text, fontWeight: '800' as const, letterSpacing: -1 },
-  h2: { fontSize: 30, lineHeight: 35, color: c.text, fontWeight: '700' as const, letterSpacing: -0.5 },
+  h1: { fontSize: 42, lineHeight: 44, color: c.text, fontWeight: '800' as const, letterSpacing: -1.6 },
+  h2: { fontSize: 32, lineHeight: 35, color: c.text, fontWeight: '800' as const, letterSpacing: -1 },
   h3: { fontSize: 20, lineHeight: 26, color: c.text, fontWeight: '700' as const },
   body: { fontSize: 17, lineHeight: 26, color: c.muted },
   small: { fontSize: 15, lineHeight: 22, color: c.muted },
