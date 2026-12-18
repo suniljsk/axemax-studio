@@ -51,6 +51,7 @@ public class EmailGateway {
                 .accept(MediaType.APPLICATION_JSON)
                 .body(Map.of(
                     "sender", Map.of("name", fromName, "email", fromEmail),
+                    "replyTo", Map.of("email", fromEmail),
                     "to", List.of(Map.of("email", to, "name", toName)),
                     "subject", subject,
                     "textContent", text,
@@ -65,6 +66,7 @@ public class EmailGateway {
             var helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
             helper.setFrom(fromEmail, fromName);
             helper.setTo(to);
+            helper.setReplyTo(fromEmail);
             helper.setSubject(subject);
             helper.setText(text, html);
             smtp.send(message);

@@ -22,6 +22,7 @@ class EmailGatewayTest {
             .andExpect(header("api-key", "test-key"))
             .andExpect(jsonPath("$.sender.email").value("hello@foliocraft.test"))
             .andExpect(jsonPath("$.sender.name").value("Foliocraft"))
+            .andExpect(jsonPath("$.replyTo.email").value("hello@foliocraft.test"))
             .andExpect(jsonPath("$.to[0].email").value("asha@example.com"))
             .andExpect(jsonPath("$.subject").value("Welcome to Foliocraft!"))
             .andRespond(withSuccess("{\"messageId\":\"1\"}", MediaType.APPLICATION_JSON));
@@ -37,7 +38,7 @@ class EmailGatewayTest {
     @Test
     void welcomeEmailEscapesUsernameAndLinksToSite() {
         String html = WelcomeEmail.html("<b>x</b>", "https://site.test/");
-        assertThat(html).contains("&lt;b&gt;x&lt;/b&gt;").contains("href=\"https://site.test/\"").doesNotContain("<b>x</b>");
+        assertThat(html).contains("&lt;b&gt;x&lt;/b&gt;").contains("href=\"https://site.test/\"").contains("Tips for a standout portfolio").doesNotContain("<b>x</b>");
         assertThat(WelcomeEmail.text("asha", "https://site.test/")).contains("Hi asha").contains("https://site.test/");
     }
 
