@@ -7,6 +7,7 @@ import { projects as portfolioProjects, experience, links, type Project } from '
 import { ArrowDownRight, ArrowRight, Github, Linkedin, Mail, Menu, X, ExternalLink, Code2, Layers3, Smartphone, Terminal, Sparkles, Sun, Moon, Pencil, Trash2, XCircle, FileText, Download, Briefcase, ArrowUpRight, LogIn, LogOut, UserPlus, CheckCircle2, AlertCircle, UserCircle2 } from 'lucide-react'
 
 const samples = portfolioProjects
+const photo = { square: `${import.meta.env.BASE_URL}profile.jpg`, portrait: `${import.meta.env.BASE_URL}profile-portrait.jpg` }
 const skills = [
   { title: 'Backend engineering', items: 'Java · Spring Boot · REST APIs · JUnit', icon: Code2 },
   { title: 'Frontend development', items: 'React · TypeScript · Responsive UI', icon: Layers3 },
@@ -196,7 +197,7 @@ export default function App() {
         <h1>Your portfolio, <span>built to get hired.</span></h1>
         <p className="hero-text">Sign in to edit your portfolio, save it to your account and export a polished PDF.</p>
         <div className="float-card" aria-hidden="true">
-          <div className="float-head"><span className="float-avatar">SK</span><span><b>Sunil Kumar</b><small>Full-stack engineer · Chennai</small></span></div>
+          <div className="float-head"><span className="float-avatar"><img src={photo.square} alt="" width={52} height={52} onError={e => { e.currentTarget.remove() }}/>SK</span><span><b>Sunil Kumar</b><small>Full-stack engineer · Chennai</small></span></div>
           <div className="float-tags"><span>Spring Boot</span><span>React</span><span className="ok">Saved ✓</span></div>
         </div>
       </section>
@@ -256,6 +257,10 @@ export default function App() {
           </div>
         </div>
         <aside className="now-card rise" aria-label="Snapshot">
+          <figure className="now-photo">
+            <img src={photo.portrait} alt="Sunil Kumar" width={720} height={900} onError={e => { e.currentTarget.parentElement!.classList.add('no-photo') }}/>
+            <figcaption><b>Sunil Kumar</b><span>Full-stack engineer · Chennai</span></figcaption>
+          </figure>
           <div className="now-head"><span>~/sunil/now.yml</span><span className="now-live">● live</span></div>
           <dl className="now-list">
             <div><dt>role:</dt><dd>Senior Software Engineer</dd></div>

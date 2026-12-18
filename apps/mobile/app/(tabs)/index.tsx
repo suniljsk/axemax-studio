@@ -1,4 +1,4 @@
-import { Linking, StyleSheet, Text, View } from 'react-native'
+import { Image, Linking, StyleSheet, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { useProjects } from '../../src/api'
 import { LINKEDIN_URL, services } from '../../src/data'
@@ -26,6 +26,11 @@ export default function HomeScreen() {
     </View>
 
     <View style={[ui.card, st.now]}>
+      <View style={st.photoWrap}>
+        <Image source={require('../../assets/profile-portrait.jpg')} style={st.photo} resizeMode="cover" accessibilityLabel="Sunil Kumar" />
+        <View style={st.photoShade} />
+        <View style={st.photoCaption}><Text style={st.photoName}>Sunil Kumar</Text><Text style={st.photoRole}>Full-stack engineer · Chennai</Text></View>
+      </View>
       <View style={st.nowHead}><Text style={st.mono}>~/sunil/now.yml</Text><Text style={[st.mono, { color: c.limeText }]}>● live</Text></View>
       {[['role', 'Senior Software Engineer'], ['based', 'Chennai, India'], ['core', 'Java 17 · Spring Boot · React'], ['ships', 'Kafka · Camunda · AWS']].map(([k, v]) =>
         <Text key={k} style={[st.mono, { fontSize: 14, lineHeight: 26, color: c.text }]}><Text style={{ color: c.accent }}>{k}:</Text> {v}</Text>)}
@@ -58,7 +63,13 @@ const useSt = () => useStyles(c => StyleSheet.create({
   ctaRow: { flexDirection: 'row', gap: 10, marginTop: 22 },
   pill: { flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center', gap: 8, paddingVertical: 7, paddingHorizontal: 14, borderRadius: 20, backgroundColor: c.limeSoft },
   pillText: { fontSize: 14, fontWeight: '600', color: c.limeText },
-  now: { borderRadius: 24, marginBottom: 4 },
+  now: { borderRadius: 24, marginBottom: 4, overflow: 'hidden' },
+  photoWrap: { height: 300, marginTop: -20, marginHorizontal: -20, marginBottom: 18, backgroundColor: c.card2 },
+  photo: { width: '100%', height: '100%' },
+  photoShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 130, backgroundColor: 'rgba(7,10,18,0.55)' },
+  photoCaption: { position: 'absolute', left: 18, right: 18, bottom: 16 },
+  photoName: { color: '#ffffff', fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
+  photoRole: { color: 'rgba(255,255,255,0.85)', fontSize: 14, marginTop: 2 },
   nowHead: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
   mono: { fontFamily: 'monospace', fontSize: 12, color: c.subtle },
   stat: { flex: 1, borderRadius: 14, backgroundColor: c.card2, paddingVertical: 12, paddingHorizontal: 10 },

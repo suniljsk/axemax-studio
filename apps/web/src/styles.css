@@ -298,3 +298,16 @@ section.section-wrap { padding: 96px 0 24px; }
 .site-shell .auth-privacy, .site-shell .auth-footnote, .site-shell .auth-subtitle, .site-shell .auth-form .auth-hint { color: #4a5368; }
 .site-shell .auth-mark { background: #4f7cff; color: #fff; }
 .site-shell[data-theme="dark"] .auth-card .field-error { color: #b3261e; }
+
+/* Profile photo */
+.now-photo { position: relative; margin: -28px -28px 24px; height: 320px; border-radius: 28px 28px 0 0; overflow: hidden; background: var(--surface-2); }
+.now-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; transition: transform .6s ease; }
+.now-card:hover .now-photo img { transform: scale(1.04); }
+.now-photo::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(to top, rgba(7,10,18,.85), transparent); pointer-events: none; }
+.now-photo figcaption { position: absolute; left: 22px; right: 22px; bottom: 18px; z-index: 1; color: #fff; }
+.now-photo figcaption b { display: block; font: 700 26px/1.1 var(--display); }
+.now-photo figcaption span { font-size: 15px; color: rgba(255,255,255,.8); }
+.now-photo.no-photo { display: none; }
+.float-avatar { position: relative; overflow: hidden; }
+.float-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 600px) { .now-photo { height: 280px; } }
