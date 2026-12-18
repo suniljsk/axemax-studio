@@ -31,6 +31,13 @@ services:
         value: https://suniljsk.github.io,http://localhost:5173,http://localhost:8081
       - key: APP_PUBLIC_BASE_URL
         value: https://suniljsk.github.io/axemax-studio/
+      # Welcome emails go out through Brevo's API. Paste the key in the Render dashboard.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        value: axemax.hq@gmail.com
+      - key: MAIL_FROM_NAME
+        value: Foliocraft
 
 databases:
   - name: axemax-db

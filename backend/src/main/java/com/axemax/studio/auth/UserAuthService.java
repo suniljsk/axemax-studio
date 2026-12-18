@@ -14,11 +14,17 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Service
 public class UserAuthService {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final int MAX_OTP_ATTEMPTS = 5;
+    private static final Logger log = LoggerFactory.getLogger(UserAuthService.class);
 
     private final UserAccountRepository users;
     private final PasswordEncoder passwordEncoder;
@@ -66,7 +72,9 @@ public class UserAuthService {
             // No email/SMS provider configured: accounts are usable straight away.
             user.markEmailVerified();
             user.markPhoneVerified();
+            user.markWelcomeEmailSent();
             users.saveAndFlush(user);
+            sendWelcomeAfterCommit(email, username);
             return new RegistrationResult(username, email, false, false, "Account created. You can sign in now.");
         }
         String emailToken = randomToken();
@@ -168,4 +176,22 @@ public class UserAuthService {
     public record RegistrationResult(String username, String email, boolean emailVerificationSent, boolean phoneVerificationSent, String message) {}
     public record VerificationResult(boolean emailVerified, boolean phoneVerified, boolean accountVerified, String username, String message) {}
     public record TokenResponse(String accessToken, String tokenType, long expiresInSeconds, String username, String role) {}
+
+    /** Sends the welcome email once the account is saved, in the background, so a mail problem never blocks sign-up. */
+    private void sendWelcomeAfterCommit(String email, String username) {
+        Runnable send = () -> CompletableFuture.runAsync(() -> {
+            try {
+                notifications.sendWelcomeEmail(email, username);
+            } catch (RuntimeException e) {
+                log.warn("Welcome email to new user '{}' failed: {}", username, e.getMessage());
+            }
+        });
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() { send.run(); }
+            });
+        } else {
+            send.run();
+        }
+    }
 }
