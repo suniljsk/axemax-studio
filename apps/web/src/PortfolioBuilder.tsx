@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, Download, Eye, FileText, LogOut, Plus, Save, Sparkles, Trash2 } from 'lucide-react'
 import { apiUrl, offlineMessage, readError } from './api'
-import { normalizePhone, rules } from './validation'
+import { isMissing, normalizePhone, rules, summaryMessage } from './validation'
 import './PortfolioBuilder.css'
 
 type Project = { name: string; description: string; technologies: string; link: string }
@@ -68,7 +68,8 @@ export default function PortfolioBuilder({ onClose, initialTheme = 'dark', token
   const [errors, setErrors] = useState<Errors>({})
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
-  const err = (key: string) => errors[key]
+  // Missing fields are only highlighted; format problems show a short line under the field.
+  const err = (key: string) => errors[key] && !isMissing(errors[key]) ? errors[key].replace(/^(Experience|Project) \d+: /, '') : ''
   const inv = (key: string) => ({
     'aria-invalid': !!errors[key] || undefined, required: true,
     onBlur: () => setErrors(e => { const m = validateOne(portfolio, key); const n = { ...e }; if (m) n[key] = m; else delete n[key]; return n }),
@@ -101,7 +102,7 @@ export default function PortfolioBuilder({ onClose, initialTheme = 'dark', token
     const keys = Object.keys(found)
     if (keys.length) {
       setActiveTab(tabFor(keys[0]))
-      setStatus({ kind: 'error', text: `Please complete ${keys.length} required field${keys.length > 1 ? 's' : ''} before saving.` })
+      setStatus({ kind: 'error', text: summaryMessage(Object.values(found)) })
       return
     }
     if (!token) { onSessionExpired?.(); return }
@@ -163,7 +164,7 @@ export default function PortfolioBuilder({ onClose, initialTheme = 'dark', token
     <div className="builder-intro no-print"><div><div className="builder-eyebrow"><Sparkles size={13}/> YOUR NEXT CHAPTER STARTS HERE</div><h1>Build a portfolio that<br/><span>opens doors.</span></h1><p>Add your details, preview your story, and export a polished portfolio PDF. All fields are required. Save to your account to keep it and load it on any device.</p></div><div className="builder-step-note"><FileText size={22}/><span><strong>Made for your next opportunity</strong><small>Recruiters · Clients · Collaborators</small></span></div></div>
     <main className="builder-workspace">
       <section className="builder-editor no-print"><div className="editor-heading"><div><span className="builder-eyebrow">STEP 01 — YOUR CONTENT</span><h2>Tell your story</h2></div><span className="completion-pill">{[portfolio.name, portfolio.role, portfolio.summary, portfolio.skills].filter(v => v.trim()).length}/4 essentials</span></div>
-        {status && <div className={`builder-status ${status.kind}`} role="status">{status.text}</div>}{Object.keys(errors).length > 0 && <ul className="builder-errors">{Object.values(errors).slice(0, 8).map((m, i) => <li key={i}>{m}</li>)}{Object.keys(errors).length > 8 && <li>…and {Object.keys(errors).length - 8} more</li>}</ul>}
+        {status && <div className={`builder-status ${status.kind}`} role="status">{status.text}</div>}
         <div className="builder-tabs" role="tablist"><button className={activeTab==='profile'?'selected':''} onClick={()=>setActiveTab('profile')}>Profile</button><button className={activeTab==='experience'?'selected':''} onClick={()=>setActiveTab('experience')}>Experience</button><button className={activeTab==='projects'?'selected':''} onClick={()=>setActiveTab('projects')}>Projects</button><button className={activeTab==='education'?'selected':''} onClick={()=>setActiveTab('education')}>Education</button></div>
         {activeTab === 'profile' && <div className="builder-fields">{fields.map(field => <label key={field.key} className={field.multiline ? 'field-wide' : ''}>{field.label}{field.multiline ? <textarea {...inv(field.key)} value={String(portfolio[field.key])} placeholder={field.placeholder} rows={field.key==='summary'?4:3} onChange={e=>update(field.key,e.target.value as never)}/> : <input {...inv(field.key)} type={field.key==='email'?'email':field.key==='phone'?'tel':['website','linkedin','github'].includes(field.key)?'url':'text'} value={String(portfolio[field.key])} placeholder={field.placeholder} onChange={e=>update(field.key,e.target.value as never)}/>}{err(field.key) && <small className="field-error">{err(field.key)}</small>}</label>)}</div>}
         {activeTab === 'experience' && <div className="builder-repeater">{portfolio.experience.map((item,index)=><div className="repeater-card" key={index}><div className="repeater-heading"><strong>Experience {index+1}</strong><button aria-label="Remove experience" disabled={portfolio.experience.length===1} onClick={()=>update('experience',portfolio.experience.filter((_,i)=>i!==index))}><Trash2 size={14}/></button></div><label>Job title<input {...inv(`experience.${index}.role`)} value={item.role} onChange={e=>updateExperience(index,'role',e.target.value)} placeholder="Software Engineer"/>{err(`experience.${index}.role`) && <small className="field-error">{err(`experience.${index}.role`)}</small>}</label><label>Company<input {...inv(`experience.${index}.company`)} value={item.company} onChange={e=>updateExperience(index,'company',e.target.value)} placeholder="Company name"/>{err(`experience.${index}.company`) && <small className="field-error">{err(`experience.${index}.company`)}</small>}</label><label>Dates<input {...inv(`experience.${index}.dates`)} value={item.dates} onChange={e=>updateExperience(index,'dates',e.target.value)} placeholder="Jan 2022 – Present"/>{err(`experience.${index}.dates`) && <small className="field-error">{err(`experience.${index}.dates`)}</small>}</label><label>Key contributions<textarea {...inv(`experience.${index}.details`)} rows={3} value={item.details} onChange={e=>updateExperience(index,'details',e.target.value)} placeholder="What did you build, improve, or achieve?"/>{err(`experience.${index}.details`) && <small className="field-error">{err(`experience.${index}.details`)}</small>}</label></div>)}<button className="add-entry" onClick={()=>update('experience',[...portfolio.experience,{role:'',company:'',dates:'',details:''}])}><Plus size={15}/> Add experience</button></div>}

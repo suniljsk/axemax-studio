@@ -4,7 +4,7 @@ import { sendContactMessage } from '../../src/api'
 import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from '../../src/data'
 import { useStyles, useTheme } from '../../src/theme'
 import { Brand, Button, Screen, useUi } from '../../src/ui'
-import { rules } from '../../src/validation'
+import { isMissing, rules, summaryMessage } from '../../src/validation'
 
 type State = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind: 'error'; message: string }
 
@@ -23,7 +23,7 @@ export default function ContactScreen() {
     const found: typeof errors = {}
     for (const k of Object.keys(fieldRules) as (keyof typeof form)[]) { const m = fieldRules[k](form[k]); if (m) found[k] = m }
     setErrors(found)
-    if (Object.keys(found).length) { setState({ kind: 'error', message: 'Please fix the highlighted fields.' }); return }
+    if (Object.keys(found).length) { setState({ kind: 'error', message: summaryMessage(Object.values(found)) }); return }
     setState({ kind: 'sending' })
     try { await sendContactMessage({ name: form.name.trim(), email: form.email.trim().toLowerCase(), subject: form.subject.trim(), message: form.message.trim() }); setState({ kind: 'sent' }); setForm({ name: '', email: '', subject: '', message: '' }) }
     catch (e) { setState({ kind: 'error', message: e instanceof Error && e.message !== 'Aborted' ? e.message : 'The server could not be reached. You can email directly instead.' }) }
@@ -49,7 +49,7 @@ export default function ContactScreen() {
               placeholder={ph} placeholderTextColor={c.subtle} accessibilityLabel={ph}
               style={[st.input, multi && { height: 130, textAlignVertical: 'top' }, errors[k] && st.inputError]} multiline={multi} maxLength={k === 'message' ? 5000 : k === 'subject' ? 150 : k === 'name' ? 80 : 254}
               keyboardType={k === 'email' ? 'email-address' : 'default'} autoCapitalize={k === 'email' ? 'none' : k === 'name' ? 'words' : 'sentences'} autoCorrect={k !== 'email'} />
-            {errors[k] ? <Text style={st.fieldError}>{errors[k]}</Text> : null}
+            {errors[k] && !isMissing(errors[k]) ? <Text style={st.fieldError}>{errors[k]}</Text> : null}
             {k === 'message' ? <Text style={[t.small, { fontSize: 13, textAlign: 'right' }]}>{form.message.trim().length} / 20 min</Text> : null}
           </View>)}
         {state.kind === 'error' ? <Text style={st.error}>{state.message}</Text> : null}

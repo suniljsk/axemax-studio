@@ -5,7 +5,7 @@ import { Redirect } from 'expo-router'
 import { ApiFailure, useAuth } from '../src/auth'
 import { useStyles, useTheme } from '../src/theme'
 import { Brand, Button, Screen, useUi } from '../src/ui'
-import { COUNTRIES, DEFAULT_COUNTRY, confirmPassword as confirmRule, countryFor, formatLocal, localPhoneRule, rules, toE164 } from '../src/validation'
+import { COUNTRIES, DEFAULT_COUNTRY, isMissing, summaryMessage, confirmPassword as confirmRule, countryFor, formatLocal, localPhoneRule, rules, toE164 } from '../src/validation'
 
 type Mode = 'login' | 'register'
 type Field = 'identifier' | 'password' | 'username' | 'email' | 'phoneNumber' | 'newPassword' | 'confirmPassword'
@@ -41,7 +41,7 @@ export default function SignInScreen() {
     const found: Partial<Record<Field, string>> = {}
     for (const k of fields) { const m = ruleFor[k](v[k]); if (m) found[k] = m }
     setErrors(found)
-    if (Object.keys(found).length) { setBanner({ kind: 'error', text: `Please fix ${Object.keys(found).length} field${Object.keys(found).length > 1 ? 's' : ''} below.` }); return }
+    if (Object.keys(found).length) { setBanner({ kind: 'error', text: summaryMessage(Object.values(found)) }); return }
     setBusy(true)
     try {
       if (mode === 'login') await signIn(v.identifier, v.password)
@@ -68,7 +68,7 @@ export default function SignInScreen() {
         {opts.secure ? <Pressable onPress={() => setShow(x => !x)} style={st.eye} accessibilityLabel={show ? 'Hide password' : 'Show password'} hitSlop={8}>
           <Feather name={show ? 'eye-off' : 'eye'} size={19} color={c.muted} /></Pressable> : null}
       </View>
-      {errors[k] ? <Text style={st.error}>{errors[k]}</Text> : opts.hint ? <Text style={st.hint}>{opts.hint}</Text> : null}
+      {errors[k] && !isMissing(errors[k]) ? <Text style={st.error}>{errors[k]}</Text> : opts.hint ? <Text style={st.hint}>{opts.hint}</Text> : null}
     </View>
 
   return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -103,7 +103,7 @@ export default function SignInScreen() {
                 keyboardType="number-pad" autoComplete="tel" textContentType="telephoneNumber" maxLength={country.max + country.groups.length} accessibilityLabel={`Phone number without ${country.code}`}
                 style={[st.input, { flex: 1, letterSpacing: 0.5 }, errors.phoneNumber && st.inputError]} />
             </View>
-            {errors.phoneNumber ? <Text style={st.error}>{errors.phoneNumber}</Text> : <Text style={st.hint}>{country.name}: {country.min === country.max ? country.min : `${country.min}–${country.max}`} digits{country.code === '+91' ? ', starting with 6–9' : ''}.</Text>}
+            {errors.phoneNumber && !isMissing(errors.phoneNumber) ? <Text style={st.error}>{errors.phoneNumber}</Text> : <Text style={st.hint}>{country.name}: {country.min === country.max ? country.min : `${country.min}–${country.max}`} digits{country.code === '+91' ? ', starting with 6–9' : ''}.</Text>}
           </View>
           {input('newPassword', 'Password', 'At least 10 characters', { secure: true, hint: 'Uppercase, lowercase, a number and a symbol. No spaces.', auto: 'new-password' })}
           {input('confirmPassword', 'Confirm password', 'Re-enter your password', { secure: true, auto: 'new-password' })}
