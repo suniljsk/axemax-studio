@@ -1,4 +1,4 @@
-import { ArrowLeft, Moon, Sun } from 'lucide-react'
+import { ArrowLeft, Moon, ShieldCheck, Sun } from 'lucide-react'
 import type { AppCtx } from './App'
 import AccountAccess from './AccountAccess'
 import { LogoMark } from './Logo'
@@ -16,6 +16,7 @@ export default function AuthPage({ ctx, mode, onAuthenticated }: { ctx: AppCtx; 
       <AccountAccess embedded initialMode={mode} onClose={() => {}} onAuthenticated={onAuthenticated}
         onModeChange={m => { if (m === 'login' || m === 'register') { const h = `#/${m}`; if (window.location.hash !== h) history.replaceState(null, '', h) } }}/>
     </div>
+    <p className="auth-admin" style={{ position: 'fixed', bottom: 14, left: 0, right: 0 }}><ShieldCheck size={13} style={{ verticalAlign: '-2px' }}/> Are you the admin? <a href="#/admin">Admin sign in</a></p>
     <button className="icon-btn" style={{ position: 'fixed', top: 16, right: 16 }} onClick={ctx.toggleTheme} aria-label="Toggle theme">{ctx.theme === 'dark' ? <Sun size={17}/> : <Moon size={17}/>}</button>
   </main>
 }

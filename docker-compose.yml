@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-axemax}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-this-local-password}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - axemax_pgdata:/var/lib/postgresql/data
     healthcheck:

@@ -108,7 +108,7 @@ export default function Landing({ ctx }: { ctx: AppCtx }) {
       <footer className="lp-footer">
         <Brand size={26}/>
         <span>© {new Date().getFullYear()} FolioCraft · Built by Sunil Kumar</span>
-        <nav><a href="#/demo">Demo</a><a href="https://github.com/suniljsk/axemax-studio" target="_blank" rel="noreferrer">GitHub</a><button onClick={() => ctx.go('#/admin')}>Studio admin</button></nav>
+        <nav><a href="#/demo">Demo</a><a href="https://github.com/suniljsk/axemax-studio" target="_blank" rel="noreferrer">GitHub</a><button onClick={() => ctx.go('#/admin')}>Admin login</button></nav>
       </footer>
     </div>
   </div>

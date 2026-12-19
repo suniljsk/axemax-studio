@@ -456,3 +456,21 @@ body{margin:0;min-width:320px;background:#080919}
   .bld-top .seg .lbl{display:none}
   .bld-top .seg{margin-left:auto}
 }
+
+/* Admin dashboard */
+.adm{min-height:100vh}
+.adm .topbar{padding:14px 28px}
+.spark{display:grid;grid-template-columns:repeat(30,1fr);gap:4px;align-items:end;height:140px;padding-top:6px}
+.spark div{height:100%;display:flex;align-items:flex-end}
+.spark i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--grad)}
+.spark i.zero{background:var(--panel-3)}
+.spark-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:8px}
+.table-wrap{overflow-x:auto;margin:0 -8px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+.tbl th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:10px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl td small{color:var(--muted);font-size:12px}
+.tbl tr:hover td{background:var(--panel-2)}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.auth-admin{display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--muted)}
+.auth-admin a{color:var(--accent-2);font-weight:600}
