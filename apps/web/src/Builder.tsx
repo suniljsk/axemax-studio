@@ -202,6 +202,7 @@ export default function Builder({ ctx, id, step: stepParam }: { ctx: AppCtx; id:
             {errors.skills && <small className="field-error" style={{ display: 'block', marginTop: 6 }}>{errors.skills}</small>}
             <p style={{ color: 'var(--muted)', fontSize: 13, margin: '18px 0 0' }}>Suggestions</p>
             <div className="suggest">{SKILL_IDEAS.filter(s => !doc.skills.some(x => x.toLowerCase() === s.toLowerCase())).slice(0, 14).map(s => <button key={s} onClick={() => set('skills', [...doc.skills, s])}><Plus size={11}/> {s}</button>)}</div>
+            <label className="field" style={{ marginTop: 22 }}><span>Career highlights <em>(optional, one per line)</em></span><textarea rows={5} value={doc.highlights} onChange={e => set('highlights', e.target.value)} placeholder={'5+ years of professional software development experience\nExperience across banking, insurance and airline domains'}/></label>
           </>}
 
           {step === 'style' && <>

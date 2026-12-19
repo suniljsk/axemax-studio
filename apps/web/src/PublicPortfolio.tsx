@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Download, ExternalLink, FolderGit2, Github, Globe, Linkedin, Loader2, Mail, MapPin, Moon, SearchX, Sun } from 'lucide-react'
+import { Check, Download, ExternalLink, FolderGit2, Github, Globe, Linkedin, Loader2, Mail, MapPin, Moon, SearchX, Sun } from 'lucide-react'
 import type { AppCtx } from './App'
 import { Brand } from './Logo'
 import { dateRange, initials, normalize, type Portfolio } from './model'
@@ -63,6 +63,8 @@ export default function PublicPortfolio({ ctx, slug, demo = false }: { ctx: AppC
     <div className="wrap">
       {has(p.summary) && <section className="pub-sec" id="about"><h3>About</h3><p className="pub-about">{p.summary}</p></section>}
 
+      {has(p.highlights) && <section className="pub-sec"><h3>Career Highlights</h3><ul className="pub-highlights">{p.highlights.split('\n').map(l => l.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean).map((l, i) => <li key={i}><Check size={16}/>{l}</li>)}</ul></section>}
+
       {exp.length > 0 && <section className="pub-sec" id="experience"><h3>Experience</h3><div className="timeline">{exp.map((x, i) => <article className="tl-item" key={i}>
         <div className="when">{dateRange(x) || (x.current ? 'Current' : '')}{x.type && x.type !== 'Full Time' ? <><br/>{x.type}</> : null}</div>
         <div><h4>{x.role}</h4><div className="co">{[x.company, x.location].filter(Boolean).join(' · ')}</div>{has(x.details) && <p>{x.details}</p>}
@@ -85,7 +87,7 @@ export default function PublicPortfolio({ ctx, slug, demo = false }: { ctx: AppC
 
       {p.skills.length > 0 && <section className="pub-sec" id="skills"><h3>Skills</h3><div className="tags">{p.skills.map(s => <span key={s} style={{ fontSize: 14, padding: '7px 14px' }}>{s}</span>)}</div></section>}
 
-      <section className="pub-sec pub-contact" id="contact"><h3>Let's work together</h3><p>Open to new opportunities and interesting projects.</p>
+      <section className="pub-sec pub-contact" id="contact"><h3>Let's Build Something Great Together</h3><p style={{ maxWidth: 640, margin: '0 auto' }}>I'm always interested in connecting with technology professionals, exploring challenging opportunities and collaborating on innovative solutions. Feel free to reach out.</p>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: 14 }}>
           {has(p.email) && <a className="btn btn-primary" href={`mailto:${p.email}`}><Mail size={16}/> {p.email}</a>}
           {has(p.linkedin) && <a className="btn btn-ghost" href={p.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16}/> LinkedIn</a>}

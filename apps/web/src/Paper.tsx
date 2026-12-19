@@ -12,7 +12,7 @@ const SAMPLE: Portfolio = {
   experience: [{ company: 'Acme Technologies', role: 'Senior Software Engineer', type: 'Full Time', location: 'Chennai', start: '2023-01', end: '', current: true, details: 'Led a team of 4 building a financial workflow platform; cut page load times by 40% and shipped 30+ features.', tech: 'React, Spring Boot' }],
   projects: [{ name: 'Task Tracker', description: 'A Kanban-style task manager with real-time updates and role-based access.', technologies: 'React, Spring Boot, PostgreSQL', link: 'github.com/you/task-tracker', github: '', image: '' }],
   education: [{ degree: 'B.E. Computer Science', institution: 'Anna University', start: '2016', end: '2020', grade: '8.4 CGPA' }],
-  certifications: '', template: 'modern',
+  certifications: '', highlights: '', template: 'modern',
 }
 
 const has = (v: string) => !!v.trim()
@@ -50,6 +50,7 @@ export default function Paper({ p, sample = false, hidePhone = false }: { p: Por
     <div className="pp-body">
       <main className="pp-main">
         {(summary.v) && <section className={`pp-sec${f(summary.faded)}`}><h3>Profile</h3><p>{summary.v}</p></section>}
+        {has(p.highlights) && <section className="pp-sec"><h3>Career Highlights</h3><ul className="pp-list">{p.highlights.split('\n').map(l => l.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean).map((l, i) => <li key={i}>{l}</li>)}</ul></section>}
         {E.items.length > 0 && <section className={`pp-sec${f(E.faded)}`}><h3>Experience</h3>{E.items.map((x, i) => <div className="pp-entry" key={i}>
           <div className="pp-entry-head"><strong>{x.role || 'Role'}</strong><span>{dateRange(x)}</span></div>
           <div className="pp-sub">{[x.company, x.type !== 'Full Time' ? x.type : '', x.location].filter(Boolean).join(' · ')}</div>

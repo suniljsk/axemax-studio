@@ -9,7 +9,7 @@ export type Portfolio = {
   name: string; role: string; email: string; phone: string; location: string
   website: string; linkedin: string; github: string; summary: string; photo: string
   skills: string[]; experience: Experience[]; projects: Project[]; education: Education[]
-  certifications: string; template: TemplateId
+  certifications: string; highlights: string; template: TemplateId
 }
 
 export const EMPLOYMENT_TYPES = ['Full Time', 'Part Time', 'Contract', 'Internship', 'Freelance']
@@ -18,7 +18,7 @@ export const newProject = (): Project => ({ name: '', description: '', technolog
 export const newEducation = (): Education => ({ degree: '', institution: '', start: '', end: '', grade: '' })
 export const emptyPortfolio = (): Portfolio => ({
   name: '', role: '', email: '', phone: '', location: '', website: '', linkedin: '', github: '', summary: '', photo: '',
-  skills: [], experience: [newExperience()], projects: [newProject()], education: [newEducation()], certifications: '', template: 'modern',
+  skills: [], experience: [newExperience()], projects: [newProject()], education: [newEducation()], certifications: '', highlights: '', template: 'modern',
 })
 
 export const TEMPLATES: Array<{ id: TemplateId; name: string; blurb: string }> = [
@@ -62,7 +62,7 @@ export function normalize(raw: unknown): Portfolio {
     ...base, name: s(r.name), role: s(r.role), email: s(r.email), phone: s(r.phone), location: s(r.location),
     website: s(r.website), linkedin: s(r.linkedin), github: s(r.github), summary: s(r.summary), photo: s(r.photo),
     skills, experience: experience.length ? experience : base.experience, projects: projects.length ? projects : base.projects,
-    education: education.length ? education : base.education, certifications: s(r.certifications), template,
+    education: education.length ? education : base.education, certifications: s(r.certifications), highlights: s(r.highlights), template,
   }
 }
 
