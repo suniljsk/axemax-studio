@@ -490,3 +490,6 @@ body{margin:0;min-width:320px;background:#080919}
 .cover-lines span{display:block;height:7px;border-radius:5px;background:#262b55;margin:6px 0}
 .cover-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .cover-chips em{font-style:normal;font-size:10px;font-weight:600;color:#d9dcff;background:rgba(124,108,255,.28);padding:3px 8px;border-radius:999px}
+.wordmark-svg{display:block;overflow:visible}
+.brand .wordmark-svg{color:var(--text)}
+.pub-foot .brand{vertical-align:middle;display:inline-flex}
