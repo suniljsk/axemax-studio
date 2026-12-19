@@ -1,15 +1,15 @@
 import { ArrowLeft, Moon, ShieldCheck, Sun } from 'lucide-react'
 import type { AppCtx } from './App'
 import AccountAccess from './AccountAccess'
-import { LogoMark } from './Logo'
+import { LogoMark, Wordmark } from './Logo'
 
 export default function AuthPage({ ctx, mode, onAuthenticated }: { ctx: AppCtx; mode: 'login' | 'register'; onAuthenticated: (token: string, name: string, remember: boolean) => void }) {
   return <main className="auth-page">
     <div className="auth-shell">
       <aside className="auth-art">
         <a className="auth-back" href="#/"><ArrowLeft size={15}/> Back to home</a>
-        <LogoMark size={64}/>
-        <h2>FolioCraft</h2>
+        <LogoMark size={72}/>
+        <span style={{ color: 'var(--text)', marginTop: 6 }}><Wordmark height={58} tagline/></span>
         <p>Create. Customize. Showcase.</p>
         <div className="laptop" aria-hidden="true"><div className="screen"><div style={{ width: '100%' }}><i/><i className="s"/><i/></div></div><div className="base"/></div>
       </aside>
