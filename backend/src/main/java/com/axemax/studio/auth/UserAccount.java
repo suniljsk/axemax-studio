@@ -68,6 +68,7 @@ public class UserAccount {
     @PreUpdate void onUpdate() { updatedAt = Instant.now(); }
 
     public Long getId() { return id; }
+    public Instant getCreatedAt() { return createdAt; }
     public String getUsername() { return username; }
     public String getEmail() { return email; }
     public String getPhoneNumber() { return phoneNumber; }
