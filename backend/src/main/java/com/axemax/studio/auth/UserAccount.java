@@ -48,6 +48,9 @@ public class UserAccount {
     @Column(name = "welcome_email_sent", nullable = false)
     private boolean welcomeEmailSent;
 
+    @Column(name = "welcome_email_sent_at")
+    private Instant welcomeEmailSentAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -83,6 +86,7 @@ public class UserAccount {
     public Instant getPhoneOtpExpiresAt() { return phoneOtpExpiresAt; }
     public int getPhoneOtpAttempts() { return phoneOtpAttempts; }
     public boolean isWelcomeEmailSent() { return welcomeEmailSent; }
+    public Instant getWelcomeEmailSentAt() { return welcomeEmailSentAt; }
 
     public void setEmailVerification(String hash, Instant expiresAt) {
         this.emailVerificationTokenHash = hash; this.emailVerificationExpiresAt = expiresAt;
@@ -97,5 +101,5 @@ public class UserAccount {
     public void markPhoneVerified() {
         this.phoneVerified = true; this.phoneOtpHash = null; this.phoneOtpExpiresAt = null; this.phoneOtpAttempts = 0;
     }
-    public void markWelcomeEmailSent() { this.welcomeEmailSent = true; }
+    public void markWelcomeEmailSent() { this.welcomeEmailSent = true; this.welcomeEmailSentAt = Instant.now(); }
 }

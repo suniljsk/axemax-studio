@@ -72,9 +72,8 @@ public class UserAuthService {
             // No email/SMS provider configured: accounts are usable straight away.
             user.markEmailVerified();
             user.markPhoneVerified();
-            user.markWelcomeEmailSent();
             users.saveAndFlush(user);
-            sendWelcomeAfterCommit(email, username);
+            sendWelcomeAfterCommit(user.getId(), email, username);
             return new RegistrationResult(username, email, false, false, "Account created. You can sign in now.");
         }
         String emailToken = randomToken();
@@ -177,11 +176,15 @@ public class UserAuthService {
     public record VerificationResult(boolean emailVerified, boolean phoneVerified, boolean accountVerified, String username, String message) {}
     public record TokenResponse(String accessToken, String tokenType, long expiresInSeconds, String username, String role) {}
 
-    /** Sends the welcome email once the account is saved, in the background, so a mail problem never blocks sign-up. */
-    private void sendWelcomeAfterCommit(String email, String username) {
+    /**
+     * Sends the welcome email once the account is saved, in the background, so a mail problem never blocks sign-up.
+     * The account is marked as welcomed only after the email actually went out; otherwise the admin can resend it.
+     */
+    private void sendWelcomeAfterCommit(Long userId, String email, String username) {
         Runnable send = () -> CompletableFuture.runAsync(() -> {
             try {
                 notifications.sendWelcomeEmail(email, username);
+                users.findById(userId).ifPresent(u -> { u.markWelcomeEmailSent(); users.save(u); });
             } catch (RuntimeException e) {
                 log.warn("Welcome email to new user '{}' failed: {}", username, e.getMessage());
             }
