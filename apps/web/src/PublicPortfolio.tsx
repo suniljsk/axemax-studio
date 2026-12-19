@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Download, ExternalLink, FolderGit2, Github, Globe, Linkedin, Loader2, Mail, MapPin, Moon, SearchX, Sun } from 'lucide-react'
+import { Check, Download, ExternalLink, Github, Globe, Linkedin, Loader2, Mail, MapPin, Moon, SearchX, Sun } from 'lucide-react'
 import type { AppCtx } from './App'
 import { Brand } from './Logo'
 import { dateRange, initials, normalize, type Portfolio } from './model'
@@ -72,7 +72,7 @@ export default function PublicPortfolio({ ctx, slug, demo = false }: { ctx: AppC
       </article>)}</div></section>}
 
       {proj.length > 0 && <section className="pub-sec" id="projects"><h3>Projects</h3><div className="pub-projects">{proj.map((x, i) => <article className="pub-proj" key={i}>
-        <div className="shot">{x.image ? <img src={x.image} alt={`${x.name} screenshot`}/> : <FolderGit2 size={42}/>}</div>
+        <div className="shot">{x.image ? <img src={x.image} alt={`${x.name} screenshot`} loading="lazy"/> : <ProjectCover name={x.name} tech={x.technologies}/>}</div>
         <div className="body"><h4>{x.name}</h4>{has(x.description) && <p>{x.description}</p>}
           {has(x.technologies) && <div className="tags">{x.technologies.split(',').map(t => t.trim()).filter(Boolean).map(t => <span key={t}>{t}</span>)}</div>}
           {(has(x.link) || has(x.github)) && <div className="links">{has(x.link) && <a href={x.link} target="_blank" rel="noreferrer"><ExternalLink size={14}/> Live demo</a>}{has(x.github) && <a href={x.github} target="_blank" rel="noreferrer"><Github size={14}/> Source</a>}</div>}
@@ -94,6 +94,24 @@ export default function PublicPortfolio({ ctx, slug, demo = false }: { ctx: AppC
         </div>
       </section>
       <footer className="pub-foot">Made with <a href="#/"><Brand size={18}/></a></footer>
+    </div>
+  </div>
+}
+
+/** Generated cover for projects without a screenshot: a colourful mini app window with the project's name and stack. */
+const PALETTES = [['#5b4bff', '#9a5cff'], ['#0b6e6e', '#1b3a8c'], ['#14215e', '#3a6fd8'], ['#a3266b', '#ff7a59'], ['#155e3b', '#2fc77e'], ['#7a2ff0', '#ff4fa3']]
+function ProjectCover({ name, tech }: { name: string; tech: string }) {
+  const h = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
+  const [g1, g2] = PALETTES[h % PALETTES.length]
+  const stack = tech.split(',').map(t => t.trim()).filter(Boolean).slice(0, 3)
+  return <div className="cover" style={{ background: `linear-gradient(135deg, ${g1}, ${g2})` }} aria-hidden="true">
+    <div className="cover-win">
+      <div className="cover-bar"><i/><i/><i/></div>
+      <div className="cover-body">
+        <b>{name}</b>
+        <div className="cover-lines"><span style={{ width: '80%' }}/><span style={{ width: '60%' }}/><span style={{ width: '70%' }}/></div>
+        <div className="cover-chips">{stack.map(t => <em key={t}>{t}</em>)}</div>
+      </div>
     </div>
   </div>
 }

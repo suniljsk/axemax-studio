@@ -90,22 +90,22 @@ export const demoPortfolio: Portfolio = {
     {
       name: 'Steward Connects',
       description: 'Banking / Financial Services. An enterprise financial advisory workflow application for wealth managers, financial advisors and home-office reviewers, with multi-stage workflows, role-based views, dynamic repeatable form sections, custodian-specific rules, advanced validation, audit trails and DocuSign phone authentication. I built interactive React.js components, complex form workflows and backend service integrations.',
-      technologies: 'React.js, Redux Saga, Formik, Spring Boot, Java, PostgreSQL, Kafka, Camunda, AWS', link: '', github: '', image: '',
+      technologies: 'React.js, Redux Saga, Formik, Spring Boot, Java, PostgreSQL, Kafka, Camunda, AWS', link: '', github: '', image: `${import.meta.env.BASE_URL}projects/steward-connects.svg`,
     },
     {
       name: 'Ford Pro Insurance',
       description: 'Insurance. An enterprise insurance platform delivering digital insurance capabilities and streamlined user experiences. I developed responsive React.js interfaces and reusable components, integrated backend REST APIs, supported Java and Spring Boot services, and worked on enhancements and defect resolution.',
-      technologies: 'React.js, Java, Spring Boot, REST APIs', link: '', github: '', image: '',
+      technologies: 'React.js, Java, Spring Boot, REST APIs', link: '', github: '', image: `${import.meta.env.BASE_URL}projects/fleet-insurance.svg`,
     },
     {
       name: 'British Airways / IAG',
       description: 'Aviation / Airline. Enterprise software development and support for British Airways and the International Airlines Group. I developed React.js frontend components, worked on Java backend functionality, integrated REST APIs and supported maintenance and troubleshooting.',
-      technologies: 'Java, Spring Boot, React.js, REST APIs', link: '', github: '', image: '',
+      technologies: 'Java, Spring Boot, React.js, REST APIs', link: '', github: '', image: `${import.meta.env.BASE_URL}projects/airline-booking.svg`,
     },
     {
       name: 'FolioCraft',
       description: 'SaaS / Developer Productivity. My own portfolio-building platform that helps developers and professionals create, customise and publish portfolios: sign-up and authentication, a guided editor with live preview, six templates, PDF generation, a dashboard for managing portfolios, and public portfolio sharing.',
-      technologies: 'React.js, TypeScript, Java, Spring Boot, PostgreSQL', link: links.site, github: links.repo, image: '',
+      technologies: 'React.js, TypeScript, Java, Spring Boot, PostgreSQL', link: links.site, github: links.repo, image: `${import.meta.env.BASE_URL}projects/foliocraft.jpg`,
     },
   ],
   education: [],
