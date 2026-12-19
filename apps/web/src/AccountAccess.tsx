@@ -2,12 +2,11 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, CheckCircle2, Eye, EyeOff, ShieldCheck, X } from 'lucide-react'
 import './AccountAccess.css'
 import { apiUrl } from './api'
-import { LogoMark, Wordmark } from './Logo'
 import { COUNTRIES, DEFAULT_COUNTRY, isMissing, summaryMessage, confirmPassword as confirmRule, countryFor, formatLocal, localPhoneRule, rules, toE164 } from './validation'
 
 type Props = {
   onClose: () => void
-  onAuthenticated: (token: string, username: string) => void
+  onAuthenticated: (token: string, username: string, remember: boolean) => void
   /** Render inline on the sign-in screen instead of as a pop-up. */
   embedded?: boolean
   initialMode?: 'login' | 'register'
@@ -33,6 +32,7 @@ export default function AccountAccess({ onClose, onAuthenticated, embedded = fal
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [remember, setRemember] = useState(true)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   useEffect(() => { onModeChange?.(mode) }, [mode])
   useEffect(() => { setMode(initialMode); setFieldErrors({}); setError(''); setNotice('') }, [initialMode])
@@ -109,7 +109,7 @@ export default function AccountAccess({ onClose, onAuthenticated, embedded = fal
       if (!response.ok && data.fields) setFieldErrors(data.fields)
       if (!response.ok) throw new Error(data.message ?? data.detail ?? 'Request failed. Please try again.')
       if (mode === 'login' && data.accessToken) {
-        onAuthenticated(data.accessToken, data.username ?? username)
+        onAuthenticated(data.accessToken, data.username ?? username, remember)
         onClose()
         return
       }
@@ -136,18 +136,17 @@ export default function AccountAccess({ onClose, onAuthenticated, embedded = fal
 
   const card = <section className={embedded ? "auth-card auth-embedded" : "auth-card"} role={embedded ? undefined : "dialog"} aria-modal={embedded ? undefined : true} aria-labelledby="auth-title">
       {!embedded && <button className="auth-close" type="button" aria-label="Close account panel" onClick={onClose}><X size={18}/></button>}
-      <div className="auth-brand"><LogoMark size={38}/><Wordmark/></div>
       <div className="auth-eyebrow"><ShieldCheck size={14}/> YOUR ACCOUNT, YOUR WORKSPACE</div>
-      <h2 id="auth-title">{mode === 'register' ? 'Create your account.' : mode === 'verify' ? 'Verify your account.' : 'Welcome back.'}</h2>
+      <h2 id="auth-title">{mode === 'register' ? 'Create your account' : mode === 'verify' ? 'Verify your account' : 'Welcome back 👋'}</h2>
       <p className="auth-subtitle">{mode === 'register'
         ? 'Join Foliocraft to start building your professional portfolio.'
         : mode === 'verify'
           ? 'Confirm your email from the link we sent, then verify your phone with the SMS code.'
-          : 'Sign in with your username or email and password.'}</p>
+          : 'Sign in to continue to your account.'}</p>
 
       <div className="auth-tabs">
-        <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => switchMode('login')}>Sign in</button>
-        <button type="button" className={mode === 'register' ? 'active' : ''} onClick={() => switchMode('register')}>Create account</button>
+        <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => switchMode('login')}>Sign In</button>
+        <button type="button" className={mode === 'register' ? 'active' : ''} onClick={() => switchMode('register')}>Sign Up</button>
         {mode === 'verify' && <button type="button" className="active">Verify</button>}
       </div>
 
@@ -174,6 +173,7 @@ export default function AccountAccess({ onClose, onAuthenticated, embedded = fal
         {mode === 'login' && <>
           <label>Username or email<input {...bind('identifier')} value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" required placeholder="Your username or email"/>{fe('identifier')}</label>
           <label>Password <span className="auth-required">*</span><span className="auth-password-wrap"><input type={showPassword ? 'text' : 'password'} {...bind('password')} value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" required placeholder="Your password"/><button type="button" className="auth-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span>{fe('password')}</label>
+          <div className="auth-remember"><label className="check"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)}/> Remember me</label><small>{remember ? 'Stay signed in on this device' : 'Sign out when the browser closes'}</small></div>
         </>}
         {mode === 'verify' && <>
           <label>Username or email<input {...bind('identifier')} value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" required placeholder="Your registered username"/>{fe('identifier')}</label>
@@ -187,7 +187,7 @@ export default function AccountAccess({ onClose, onAuthenticated, embedded = fal
           {!busy && <ArrowRight size={16}/>}
         </button>
       </form>
-      {mode === 'login' && <p className="auth-footnote">New to Foliocraft? <button type="button" onClick={() => { setMode('register'); setError(''); setNotice('') }}>Create an account</button></p>}
+      {mode === 'login' && <p className="auth-footnote">Don't have an account? <button type="button" onClick={() => { setMode('register'); setError(''); setNotice('') }}>Sign up</button></p>}
       {mode === 'register' && <p className="auth-footnote">Already registered? <button type="button" onClick={() => { setMode('login'); setError(''); setNotice('') }}>Sign in</button></p>}
       <p className="auth-privacy">Fields marked * are required. We use your email and phone for account verification and essential account messages.</p>
       {legalPage && <div className="auth-legal-overlay" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setLegalPage(null) }}><section className="auth-legal" role="dialog" aria-modal="true" aria-labelledby="auth-legal-title"><button type="button" className="auth-close" onClick={() => setLegalPage(null)} aria-label="Close"><X size={18}/></button><h3 id="auth-legal-title">{legalPage === 'terms' ? 'Terms of Service' : 'Privacy Policy'}</h3>{legalPage === 'terms' ? <><p>Use Foliocraft lawfully and provide accurate registration information. Keep your password confidential and do not attempt to access another person's account or disrupt the service.</p><p>Portfolio drafts are currently stored in your browser. Creating an account does not yet sync drafts across devices. The service is provided as available and may change while in development.</p><p>Contact the Foliocraft team for questions about these terms.</p></> : <><p>Foliocraft collects your username, email address and phone number to create and verify your account and send essential account messages, including the verification and welcome emails.</p><p>Passwords are stored as secure password hashes. Verification tokens and phone codes are stored as hashes. Do not enter information you do not have permission to share.</p><p>Account data is stored in the application's database. Contact the Foliocraft team to request help with your account or personal data.</p></>}<button className="auth-submit" type="button" onClick={() => setLegalPage(null)}>Close</button></section></div>}

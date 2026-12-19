@@ -1,0 +1,119 @@
+/* A4 portfolio document + six template layouts. Always light, like printed paper. */
+.paper{--pp-accent:#5b4bff;--pp-ink:#1b1d33;--pp-text:#454a63;--pp-muted:#7a7f98;--pp-line:#e7e7f1;--pp-soft:#f2f1fb;
+  background:#fff;color:var(--pp-text);width:100%;max-width:820px;min-height:1060px;margin:0 auto;padding:48px 52px;border-radius:6px;
+  font:12px/1.65 Inter,system-ui,sans-serif;box-shadow:0 30px 80px rgba(8,10,30,.35);display:flex;flex-direction:column;color-scheme:light}
+.paper *{box-sizing:border-box}
+.paper h1,.paper h2,.paper h3{margin:0;color:var(--pp-ink)}
+.paper p{margin:0;overflow-wrap:anywhere}
+.paper .pre{white-space:pre-line}
+.paper .faded,.paper .faded *{color:#b2b5c6!important;border-color:#eceef4!important}
+.paper .faded .pp-skills span{background:#f5f5f9!important}
+.pp-header{display:flex;gap:20px;align-items:center;padding-bottom:22px;border-bottom:2px solid var(--pp-line)}
+.pp-photo{flex:none;width:76px;height:76px;border-radius:50%;overflow:hidden;background:var(--pp-accent);display:grid;place-items:center}
+.pp-photo img{width:100%;height:100%;object-fit:cover}
+.pp-photo span{color:#fff;font:700 24px "Space Grotesk",Inter,sans-serif}
+.pp-id{min-width:0;flex:1}
+.pp-id h1{font:700 32px/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pp-id h2{font:600 14px Inter,sans-serif;color:var(--pp-accent);margin-top:5px}
+.pp-contact{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:10.5px;color:var(--pp-muted)}
+.pp-contact li{display:flex;align-items:center;gap:5px;overflow-wrap:anywhere}
+.pp-contact svg{flex:none;color:var(--pp-accent)}
+.pp-body{display:grid;grid-template-columns:1fr;gap:0;flex:1}
+.pp-sec{margin-top:22px;break-inside:avoid}
+.pp-sec h3{font:700 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--pp-accent);padding-bottom:6px;margin-bottom:10px;border-bottom:1px solid var(--pp-line)}
+.pp-entry{margin-bottom:14px;break-inside:avoid}.pp-entry:last-child{margin-bottom:0}
+.pp-entry strong{color:var(--pp-ink);font-size:12.5px}
+.pp-entry-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.pp-entry-head span{font-size:10.5px;color:var(--pp-muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.pp-sub{font-size:11px;font-weight:600;color:var(--pp-accent);margin:1px 0 4px}
+.pp-meta{font-size:10.5px;color:var(--pp-muted)}
+.pp-tech{font-size:10.5px;color:var(--pp-muted);margin-top:4px}
+.pp-project{display:flex;gap:14px}
+.pp-project>div{flex:1;min-width:0}
+.pp-shot{width:120px;height:76px;object-fit:cover;border-radius:6px;border:1px solid var(--pp-line);flex:none}
+.pp-skills{display:flex;flex-wrap:wrap;gap:6px}
+.pp-skills span{background:var(--pp-soft);color:var(--pp-ink);padding:4px 9px;border-radius:5px;font-size:10.5px;font-weight:500}
+.pp-footer{display:flex;justify-content:space-between;margin-top:28px;padding-top:12px;border-top:1px solid var(--pp-line);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#a0a4b8}
+
+/* Modern Professional: main column + right column */
+.tpl-modern .pp-body{grid-template-columns:1fr 210px;gap:34px}
+
+/* Minimal Clean: single column, no photo, black and grey */
+.tpl-minimal{--pp-accent:#2a2d3d;--pp-soft:#f3f3f5}
+.tpl-minimal .pp-photo{display:none}
+.tpl-minimal .pp-header{border-bottom:1px solid #d9dae2}
+.tpl-minimal .pp-id h1{font-family:Inter,sans-serif;font-weight:300;font-size:34px;letter-spacing:-.01em}
+.tpl-minimal .pp-id h2{color:#6b6e80;font-weight:500}
+.tpl-minimal .pp-sec h3{border:0;color:#9a9cad;letter-spacing:.2em}
+.tpl-minimal .pp-sub{color:#555869}
+.tpl-minimal .pp-skills span{background:none;border:1px solid #dcdde5}
+
+/* Developer Dark: dark header band, teal accents */
+.tpl-developer{--pp-accent:#14a37f;--pp-soft:#e6f6f1}
+.tpl-developer .pp-header{margin:-48px -52px 0;padding:36px 52px 28px;background:#0f1726;border:0;border-radius:6px 6px 0 0}
+.tpl-developer .pp-id h1{color:#fff;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:28px}
+.tpl-developer .pp-id h2{color:#5eead4}
+.tpl-developer .pp-contact{color:#a9b4c8}.tpl-developer .pp-contact svg{color:#5eead4}
+.tpl-developer .pp-photo{border-radius:12px;background:#183a36}
+.tpl-developer .pp-sec h3{font-family:"JetBrains Mono",monospace;text-transform:none;letter-spacing:0;font-size:11px}
+.tpl-developer .pp-sec h3::before{content:"// "}
+.tpl-developer .pp-body{grid-template-columns:1fr 200px;gap:30px}
+.tpl-developer .pp-skills span{font-family:"JetBrains Mono",monospace;font-size:10px}
+
+/* Creative Portfolio: coloured sidebar with photo, contact and skills */
+.tpl-creative{--pp-accent:#d9467a;--pp-soft:#fdebf2;padding:0;display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto 1fr auto}
+.tpl-creative .pp-header{grid-column:1;grid-row:1/3;flex-direction:column;align-items:flex-start;gap:14px;padding:44px 26px 0;border:0;background:linear-gradient(170deg,#2b1747,#5a1f5c);color:#fff;border-radius:6px 0 0 6px}
+.tpl-creative .pp-photo{width:110px;height:110px;border:4px solid rgba(255,255,255,.25);background:#d9467a}
+.tpl-creative .pp-id h1{color:#fff;font-size:26px}
+.tpl-creative .pp-id h2{color:#ffb3cf}
+.tpl-creative .pp-contact{flex-direction:column;color:#f0dcf0}.tpl-creative .pp-contact svg{color:#ffb3cf}
+.tpl-creative .pp-body{grid-column:2;grid-row:1/3;padding:26px 40px 0;display:block}
+.tpl-creative .pp-aside{margin-top:4px}
+.tpl-creative .pp-footer{grid-column:1/3;margin:0;padding:14px 40px}
+
+/* Executive Professional: centred serif header */
+.tpl-executive{--pp-accent:#7a5c2e;--pp-ink:#1d1a16;--pp-soft:#f6f1e8;font-family:Georgia,"Times New Roman",serif}
+.tpl-executive .pp-header{flex-direction:column;text-align:center;gap:12px;border-bottom:3px double #cdbf9f}
+.tpl-executive .pp-id h1{font-family:Georgia,serif;font-weight:400;font-size:34px;letter-spacing:.02em}
+.tpl-executive .pp-id h2{font-family:Georgia,serif;font-style:italic;font-weight:400}
+.tpl-executive .pp-contact{justify-content:center}
+.tpl-executive .pp-photo{width:70px;height:70px;background:#7a5c2e}
+.tpl-executive .pp-sec h3{font-family:Georgia,serif;text-align:center;letter-spacing:.24em;border-bottom-color:#e4dccb}
+.tpl-executive .pp-body{grid-template-columns:1fr}
+
+/* Corporate Classic: blue header bar, left column for skills/education */
+.tpl-corporate{--pp-accent:#1f4e9c;--pp-soft:#e9effa}
+.tpl-corporate .pp-header{margin:-48px -52px 0;padding:30px 52px;background:#1f4e9c;border:0;border-radius:6px 6px 0 0}
+.tpl-corporate .pp-id h1{color:#fff;font-family:Inter,sans-serif;font-weight:800}
+.tpl-corporate .pp-id h2{color:#cfe0ff}
+.tpl-corporate .pp-contact{color:#dbe6ff}.tpl-corporate .pp-contact svg{color:#fff}
+.tpl-corporate .pp-photo{border-radius:8px;background:#163a75;border:3px solid rgba(255,255,255,.3)}
+.tpl-corporate .pp-body{grid-template-columns:200px 1fr;gap:32px}
+.tpl-corporate .pp-main{grid-column:2;grid-row:1}
+.tpl-corporate .pp-aside{grid-column:1;grid-row:1;border-right:1px solid var(--pp-line);padding-right:20px}
+.tpl-corporate .pp-sec h3{background:var(--pp-soft);border:0;padding:5px 8px;border-radius:3px}
+
+@media(max-width:700px){
+  .paper{padding:26px 22px;min-height:0;font-size:11px}
+  .pp-id h1{font-size:24px}
+  .pp-photo{width:56px;height:56px}
+  .tpl-modern .pp-body,.tpl-developer .pp-body,.tpl-corporate .pp-body{grid-template-columns:1fr;gap:0}
+  .tpl-corporate .pp-main,.tpl-corporate .pp-aside{grid-column:auto;grid-row:auto;border:0;padding:0}
+  .tpl-developer .pp-header,.tpl-corporate .pp-header{margin:-26px -22px 0;padding:24px 22px}
+  .tpl-creative{grid-template-columns:1fr}
+  .tpl-creative .pp-header{grid-column:1;grid-row:auto;border-radius:6px 6px 0 0;padding:26px 22px}
+  .tpl-creative .pp-body{grid-column:1;grid-row:auto;padding:4px 22px}
+  .tpl-creative .pp-footer{grid-column:1;padding:14px 22px}
+  .pp-project{flex-direction:column}
+}
+
+/* Printing: only the portfolio, at full width, without sample content */
+@media print{
+  @page{size:A4;margin:10mm}
+  html,body{background:#fff!important}
+  body *{visibility:hidden}
+  .print-area,.print-area *{visibility:visible}
+  .print-area{position:absolute;inset:0 auto auto 0;width:100%}
+  .print-area .paper{box-shadow:none;max-width:none;min-height:0;border-radius:0}
+  .print-area .faded{display:none!important}
+}
